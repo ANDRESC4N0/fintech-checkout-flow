@@ -123,7 +123,7 @@ describe('useCheckoutFlow', () => {
     });
 
     expect(result.current.cardData).toBeNull();
-    expect(store.getState().ui.isModalOpen).toBe(false);
+    expect(store.getState().ui.currentStep).toBe(1);
   });
 
   describe('confirmPayment', () => {
@@ -259,7 +259,6 @@ describe('useCheckoutFlow', () => {
     const state = store.getState();
     expect(state.checkout.customerId).toBeNull();
     expect(state.transaction.transactionId).toBeNull();
-    expect(state.ui.isModalOpen).toBe(false);
     expect(state.ui.currentStep).toBe(1);
     expect(result.current.cardData).toBeNull();
   });

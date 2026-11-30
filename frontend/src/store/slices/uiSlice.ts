@@ -6,14 +6,12 @@ export interface UiState {
   currentStep: CheckoutStep;
   isLoading: boolean;
   error: string | null;
-  isModalOpen: boolean;
 }
 
 export const initialUiState: UiState = {
   currentStep: 1,
   isLoading: false,
   error: null,
-  isModalOpen: false,
 };
 
 const uiSlice = createSlice({
@@ -29,17 +27,11 @@ const uiSlice = createSlice({
     setError(state, action: PayloadAction<string | null>) {
       state.error = action.payload;
     },
-    openModal(state) {
-      state.isModalOpen = true;
-    },
-    closeModal(state) {
-      state.isModalOpen = false;
-    },
     resetUi() {
       return initialUiState;
     },
   },
 });
 
-export const { setStep, setLoading, setError, openModal, closeModal, resetUi } = uiSlice.actions;
+export const { setStep, setLoading, setError, resetUi } = uiSlice.actions;
 export default uiSlice.reducer;

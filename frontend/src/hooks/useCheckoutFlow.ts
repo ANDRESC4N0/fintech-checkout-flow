@@ -6,7 +6,7 @@ import {
   resetCheckout,
   type CustomerInfo,
 } from '../store/slices/checkoutSlice';
-import { setStep, closeModal } from '../store/slices/uiSlice';
+import { setStep } from '../store/slices/uiSlice';
 import {
   paymentStarted,
   paymentSucceeded,
@@ -44,6 +44,11 @@ export function useCheckoutFlow() {
       setSubmitError(null);
       try {
         const customer = await upsertCustomer(shipping);
+        // Set the in-memory card before any dispatch: React state updates and Redux
+        // dispatches are not guaranteed to land in the same render pass once resumed
+        // after an awaited promise, so the step must never advance ahead of the data
+        // it depends on.
+        setCardData(card);
         dispatch(setCustomer({ customerId: customer.id, customer: shipping }));
         dispatch(
           setCardSummary({
@@ -51,7 +56,6 @@ export function useCheckoutFlow() {
             brand: detectCardBrand(card.number),
           }),
         );
-        setCardData(card);
         dispatch(setStep(3));
       } catch (err) {
         const message = err instanceof Error ? err.message : 'No se pudo guardar el cliente';
@@ -83,9 +87,10 @@ export function useCheckoutFlow() {
             deliveryId: result.deliveryId,
           }),
         );
-        // The card has been used — drop it from memory immediately.
-        setCardData(null);
         dispatch(setStep(4));
+        // Only drop the card from memory once the step has already moved past the
+        // point that depends on it, for the same reason as in submitCardStep above.
+        setCardData(null);
       } catch (err) {
         const message = err instanceof Error ? err.message : 'No se pudo procesar el pago';
         dispatch(paymentFailed(message));
@@ -105,14 +110,13 @@ export function useCheckoutFlow() {
 
   const closeCheckout = useCallback(() => {
     setCardData(null);
-    dispatch(closeModal());
+    dispatch(setStep(1));
   }, [dispatch]);
 
   const restartCheckout = useCallback(() => {
     setCardData(null);
     dispatch(resetCheckout());
     dispatch(resetTransaction());
-    dispatch(closeModal());
     dispatch(setStep(1));
   }, [dispatch]);
 

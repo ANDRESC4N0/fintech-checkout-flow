@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useProduct } from '../hooks/useProduct';
 import { useCheckoutFlow } from '../hooks/useCheckoutFlow';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { setQuantity } from '../store/slices/checkoutSlice';
-import { setStep, openModal } from '../store/slices/uiSlice';
+import { setStep } from '../store/slices/uiSlice';
 import { formatPrice } from '../utils/currency';
 import { clampQuantity } from '../utils/quantity';
 import { computeAmounts } from '../utils/computeAmounts';
@@ -19,10 +19,11 @@ export function ProductPage() {
   const { product, status, error, reload } = useProduct(id);
   const dispatch = useAppDispatch();
   const [quantity, setLocalQuantity] = useState(1);
-  const { currentStep, isModalOpen } = useAppSelector((state) => state.ui);
+  const { currentStep } = useAppSelector((state) => state.ui);
   const checkout = useAppSelector((state) => state.checkout);
   const transaction = useAppSelector((state) => state.transaction);
   const {
+    cardData,
     isSubmitting,
     submitError,
     submitCardStep,
@@ -38,6 +39,37 @@ export function ProductPage() {
       setLocalQuantity((prev) => clampQuantity(prev, product.stock));
     }
   }, [product]);
+
+  // Resilience: a page refresh restores `currentStep` from localStorage, but the full
+  // card number never survives a refresh (by design), and a transaction's final status
+  // might be missing if storage was cleared or corrupted. Bounce back to a step that has
+  // everything it needs instead of showing a dead-end screen. This check only makes sense
+  // once, right after mount (i.e. right after a fresh load/refresh) — it must not re-run
+  // as cardData/currentStep change during normal in-session progress through the steps.
+  const hasCheckedStepIntegrity = useRef(false);
+  useEffect(() => {
+    if (hasCheckedStepIntegrity.current) {
+      return;
+    }
+    hasCheckedStepIntegrity.current = true;
+
+    if (currentStep === 3) {
+      if (!checkout.customerId) {
+        restartCheckout();
+      } else if (!cardData) {
+        goBackToCardStep();
+      }
+    } else if (currentStep === 4 && !transaction.status) {
+      restartCheckout();
+    }
+  }, [
+    currentStep,
+    checkout.customerId,
+    cardData,
+    transaction.status,
+    restartCheckout,
+    goBackToCardStep,
+  ]);
 
   if (status === 'loading' || status === 'idle') {
     return <div className="page-status">Cargando producto...</div>;
@@ -61,7 +93,6 @@ export function ProductPage() {
   const handlePayClick = () => {
     dispatch(setQuantity(quantity));
     dispatch(setStep(2));
-    dispatch(openModal());
   };
 
   const handleBackToStart = () => {
@@ -125,7 +156,7 @@ export function ProductPage() {
         Pay with credit card
       </button>
 
-      {isModalOpen && currentStep === 2 && (
+      {currentStep === 2 && (
         <Modal onClose={closeCheckout} title="Datos de pago y envío">
           <CreditCardModal
             isSubmitting={isSubmitting}
@@ -135,7 +166,7 @@ export function ProductPage() {
         </Modal>
       )}
 
-      {isModalOpen && currentStep === 3 && checkout.customerId && (
+      {currentStep === 3 && checkout.customerId && (
         <Modal onClose={closeCheckout} title="Resumen del pago">
           <SummaryStep
             productName={product.name}
@@ -151,7 +182,7 @@ export function ProductPage() {
         </Modal>
       )}
 
-      {isModalOpen && currentStep === 4 && transaction.status && checkout.customer && (
+      {currentStep === 4 && transaction.status && checkout.customer && (
         <Modal onClose={closeCheckout} title="Estado del pago">
           <TransactionStatusStep
             status={transaction.status}
