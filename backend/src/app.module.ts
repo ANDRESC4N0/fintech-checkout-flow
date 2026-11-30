@@ -1,8 +1,11 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { SanitizedLoggingInterceptor } from './common/interceptors/sanitized-logging.interceptor';
 import { ProductEntity } from './domain/entities/product.entity';
 import { CustomerEntity } from './domain/entities/customer.entity';
 import { TransactionEntity } from './domain/entities/transaction.entity';
@@ -19,6 +22,12 @@ import { PaymentsModule } from './modules/payments/payments.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 30,
+      },
+    ]),
     ProductsModule,
     CustomersModule,
     TransactionsModule,
@@ -38,6 +47,10 @@ import { PaymentsModule } from './modules/payments/payments.module';
     }),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_INTERCEPTOR, useClass: SanitizedLoggingInterceptor },
+  ],
 })
 export class AppModule {}
