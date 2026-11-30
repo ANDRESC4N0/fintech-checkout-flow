@@ -11,9 +11,12 @@ jest.mock('../hooks/useProduct');
 
 const mockedUseProduct = useProduct as jest.Mock;
 
-function renderPage() {
+function renderPage(preloadedState?: { ui?: Partial<ReturnType<typeof uiReducer>> }) {
   const store = configureStore({
     reducer: { checkout: checkoutReducer, ui: uiReducer },
+    preloadedState: preloadedState?.ui
+      ? { ui: { ...uiReducer(undefined, { type: '@@INIT' }), ...preloadedState.ui } }
+      : undefined,
   });
   render(
     <Provider store={store}>
@@ -57,6 +60,12 @@ describe('ProductPage', () => {
     expect(screen.getByText('boom')).toBeInTheDocument();
   });
 
+  it('falls back to a generic error message when none is provided', () => {
+    mockedUseProduct.mockReturnValue({ product: null, status: 'failed', error: null });
+    renderPage();
+    expect(screen.getByText(/no se pudo cargar el producto/i)).toBeInTheDocument();
+  });
+
   it('renders the product details once loaded', () => {
     mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
     renderPage();
@@ -68,6 +77,16 @@ describe('ProductPage', () => {
       'loading',
       'lazy',
     );
+  });
+
+  it('renders without an image src when imageUrl is null', () => {
+    mockedUseProduct.mockReturnValue({
+      product: { ...product, imageUrl: null },
+      status: 'succeeded',
+      error: null,
+    });
+    renderPage();
+    expect(screen.getByRole('img', { name: product.name })).not.toHaveAttribute('src');
   });
 
   it('shows "Sin stock" and disables everything when stock is 0', () => {
@@ -112,6 +131,13 @@ describe('ProductPage', () => {
 
     fireEvent.change(input, { target: { value: '999' } });
     expect(input).toHaveValue(3);
+  });
+
+  it('renders the credit card modal when isModalOpen and currentStep is 2', () => {
+    mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
+    renderPage({ ui: { isModalOpen: true, currentStep: 2 } });
+
+    expect(screen.getByRole('dialog', { name: /datos de pago y envío/i })).toBeInTheDocument();
   });
 
   it('clicking "Pay with credit card" dispatches the quantity, step and modal state', () => {

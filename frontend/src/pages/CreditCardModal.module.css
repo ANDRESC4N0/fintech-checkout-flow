@@ -1,0 +1,94 @@
+.title {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+}
+
+.section {
+  margin-bottom: 1.5rem;
+}
+
+.sectionTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+  color: #333;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.9rem;
+}
+
+.field label {
+  font-size: 0.85rem;
+  color: #444;
+}
+
+.field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: #c0392b;
+}
+
+.errorText {
+  font-size: 0.8rem;
+  color: #c0392b;
+}
+
+.cardNumberRow {
+  position: relative;
+}
+
+.cardNumberRow input {
+  padding-right: 4.5rem;
+}
+
+.brandBadge {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.row > .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.submitButton {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background-color: #1a1a1a;
+  border: none;
+  border-radius: 10px;
+  margin-top: 0.5rem;
+}
+
+.submitButton:disabled {
+  background-color: #999;
+  cursor: not-allowed;
+}
+
+.formError {
+  color: #c0392b;
+  font-size: 0.9rem;
+  margin-top: 0.75rem;
+  text-align: center;
+}
