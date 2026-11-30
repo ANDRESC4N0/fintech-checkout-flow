@@ -6,7 +6,7 @@ import { TRANSACTION_REPOSITORY_PORT } from '../../domain/ports/transaction-repo
 import { PRODUCT_REPOSITORY_PORT } from '../../domain/ports/product-repository.port';
 import { CUSTOMER_REPOSITORY_PORT } from '../../domain/ports/customer-repository.port';
 import { TransactionStatus } from '../../domain/entities/transaction.entity';
-import { BASE_FEE_CENTS, DELIVERY_FEE_CENTS } from './transactions.constants';
+import { BASE_FEE_CENTS, DELIVERY_FEE_CENTS } from '../../domain/constants/fees.constants';
 import { calculateIntegrityHash } from '../../common/utils/integrity-hash.util';
 
 describe('TransactionsService', () => {

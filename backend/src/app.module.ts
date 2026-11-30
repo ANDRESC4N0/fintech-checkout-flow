@@ -12,6 +12,7 @@ import { CustomersModule } from './modules/customers/customers.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
 import { DeliveriesModule } from './modules/deliveries/deliveries.module';
 import { PaymentGatewayModule } from './infrastructure/adapters/payment-gateway.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { PaymentGatewayModule } from './infrastructure/adapters/payment-gateway.
     TransactionsModule,
     DeliveriesModule,
     PaymentGatewayModule,
+    PaymentsModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

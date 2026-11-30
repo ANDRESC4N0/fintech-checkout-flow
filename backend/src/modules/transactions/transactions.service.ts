@@ -23,7 +23,7 @@ import { calculateIntegrityHash } from '../../common/utils/integrity-hash.util';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
 import { TransactionResponseDto } from './dto/transaction-response.dto';
-import { BASE_FEE_CENTS, DELIVERY_FEE_CENTS } from './transactions.constants';
+import { BASE_FEE_CENTS, DELIVERY_FEE_CENTS } from '../../domain/constants/fees.constants';
 
 @Injectable()
 export class TransactionsService {
