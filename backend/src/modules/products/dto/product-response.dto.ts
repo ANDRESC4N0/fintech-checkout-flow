@@ -19,7 +19,10 @@ export class ProductResponseDto {
   @ApiProperty({ example: 15 })
   stock: number;
 
-  @ApiProperty({ example: 'https://images.example.com/products/audifonos.jpg', nullable: true })
+  @ApiProperty({
+    example: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=600&fit=crop&q=80',
+    nullable: true,
+  })
   imageUrl: string | null;
 
   static fromEntity(entity: ProductEntity): ProductResponseDto {
