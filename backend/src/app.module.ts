@@ -7,12 +7,14 @@ import { ProductEntity } from './domain/entities/product.entity';
 import { CustomerEntity } from './domain/entities/customer.entity';
 import { TransactionEntity } from './domain/entities/transaction.entity';
 import { DeliveryEntity } from './domain/entities/delivery.entity';
+import { ProductsModule } from './modules/products/products.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    ProductsModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
