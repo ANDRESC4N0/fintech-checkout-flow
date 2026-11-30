@@ -8,6 +8,7 @@ import { CustomerEntity } from './domain/entities/customer.entity';
 import { TransactionEntity } from './domain/entities/transaction.entity';
 import { DeliveryEntity } from './domain/entities/delivery.entity';
 import { ProductsModule } from './modules/products/products.module';
+import { CustomersModule } from './modules/customers/customers.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { ProductsModule } from './modules/products/products.module';
       isGlobal: true,
     }),
     ProductsModule,
+    CustomersModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
