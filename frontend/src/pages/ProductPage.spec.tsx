@@ -192,4 +192,39 @@ describe('ProductPage', () => {
     expect(state.ui.currentStep).toBe(2);
     expect(state.ui.isModalOpen).toBe(true);
   });
+
+  it('renders the transaction status step on step 4 and resets + reloads on "Volver al inicio"', () => {
+    const reload = jest.fn();
+    mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null, reload });
+    const store = renderPage({
+      ui: { isModalOpen: true, currentStep: 4 },
+      checkout: {
+        customerId: 'cust-1',
+        customer: {
+          fullName: 'Juana Pérez',
+          email: 'juana@example.com',
+          address: 'Calle 123',
+          city: 'Bogotá',
+        },
+        quantity: 2,
+      },
+      transaction: { transactionId: 'txn-1', status: 'APPROVED', deliveryId: 'deliv-1' },
+    });
+
+    expect(screen.getByText('Pago aprobado')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /volver al inicio/i }));
+
+    expect(reload).toHaveBeenCalledTimes(1);
+    const state = store.getState();
+    expect(state.checkout.customerId).toBeNull();
+    expect(state.ui.currentStep).toBe(1);
+  });
+
+  it('does not render the transaction status step without a status or customer', () => {
+    mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
+    renderPage({ ui: { isModalOpen: true, currentStep: 4 } });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });

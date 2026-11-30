@@ -1,5 +1,5 @@
 import { formatPrice } from '../utils/currency';
-import { BASE_FEE_CENTS, DELIVERY_FEE_CENTS } from '../utils/fees';
+import { computeAmounts } from '../utils/computeAmounts';
 import { CardBrandLogo } from '../components/CardBrandLogo';
 import type { CardBrand } from '../utils/cardBrand';
 import styles from './SummaryStep.module.css';
@@ -27,8 +27,7 @@ export function SummaryStep({
   onConfirm,
   onBack,
 }: SummaryStepProps) {
-  const subtotal = unitPrice * quantity;
-  const total = subtotal + BASE_FEE_CENTS + DELIVERY_FEE_CENTS;
+  const { subtotal, baseFee, deliveryFee, totalAmount } = computeAmounts(unitPrice, quantity);
 
   return (
     <div>
@@ -42,15 +41,15 @@ export function SummaryStep({
       </div>
       <div className={styles.row}>
         <span>Tarifa de servicio</span>
-        <span>{formatPrice(BASE_FEE_CENTS)}</span>
+        <span>{formatPrice(baseFee)}</span>
       </div>
       <div className={styles.row}>
         <span>Tarifa de envío</span>
-        <span>{formatPrice(DELIVERY_FEE_CENTS)}</span>
+        <span>{formatPrice(deliveryFee)}</span>
       </div>
       <div className={`${styles.row} ${styles.total}`}>
         <span>Total</span>
-        <span>{formatPrice(total)}</span>
+        <span>{formatPrice(totalAmount)}</span>
       </div>
 
       <div className={styles.cardInfo}>

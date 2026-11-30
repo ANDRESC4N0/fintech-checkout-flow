@@ -1,8 +1,18 @@
 import { useState, useCallback } from 'react';
 import { useAppDispatch } from '../store/hooks';
-import { setCustomer, setCardSummary, type CustomerInfo } from '../store/slices/checkoutSlice';
+import {
+  setCustomer,
+  setCardSummary,
+  resetCheckout,
+  type CustomerInfo,
+} from '../store/slices/checkoutSlice';
 import { setStep, closeModal } from '../store/slices/uiSlice';
-import { paymentStarted, paymentSucceeded, paymentFailed } from '../store/slices/transactionSlice';
+import {
+  paymentStarted,
+  paymentSucceeded,
+  paymentFailed,
+  resetTransaction,
+} from '../store/slices/transactionSlice';
 import { upsertCustomer } from '../services/customersService';
 import { processPayment } from '../services/paymentsService';
 import { detectCardBrand } from '../utils/cardBrand';
@@ -88,9 +98,22 @@ export function useCheckoutFlow() {
     dispatch(setStep(2));
   }, [dispatch]);
 
+  const retryPayment = useCallback(() => {
+    dispatch(resetTransaction());
+    dispatch(setStep(2));
+  }, [dispatch]);
+
   const closeCheckout = useCallback(() => {
     setCardData(null);
     dispatch(closeModal());
+  }, [dispatch]);
+
+  const restartCheckout = useCallback(() => {
+    setCardData(null);
+    dispatch(resetCheckout());
+    dispatch(resetTransaction());
+    dispatch(closeModal());
+    dispatch(setStep(1));
   }, [dispatch]);
 
   return {
@@ -100,6 +123,8 @@ export function useCheckoutFlow() {
     submitCardStep,
     confirmPayment,
     goBackToCardStep,
+    retryPayment,
     closeCheckout,
+    restartCheckout,
   };
 }
