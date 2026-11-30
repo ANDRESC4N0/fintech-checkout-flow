@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useProduct } from '../hooks/useProduct';
-import { useAppDispatch } from '../store/hooks';
+import { useCheckoutFlow } from '../hooks/useCheckoutFlow';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { setQuantity } from '../store/slices/checkoutSlice';
 import { setStep, openModal } from '../store/slices/uiSlice';
 import { formatPrice } from '../utils/currency';
 import { clampQuantity } from '../utils/quantity';
+import Modal from '../components/Modal';
+import CreditCardModal from './CreditCardModal';
 import styles from './ProductPage.module.css';
 
 export function ProductPage() {
@@ -13,6 +16,8 @@ export function ProductPage() {
   const { product, status, error } = useProduct(id);
   const dispatch = useAppDispatch();
   const [quantity, setLocalQuantity] = useState(1);
+  const { currentStep, isModalOpen } = useAppSelector((state) => state.ui);
+  const { isSubmitting, submitError, submitCardStep, closeCheckout } = useCheckoutFlow();
 
   useEffect(() => {
     if (product) {
@@ -99,6 +104,16 @@ export function ProductPage() {
       >
         Pay with credit card
       </button>
+
+      {isModalOpen && currentStep === 2 && (
+        <Modal onClose={closeCheckout} title="Datos de pago y envío">
+          <CreditCardModal
+            isSubmitting={isSubmitting}
+            submitError={submitError}
+            onSubmit={submitCardStep}
+          />
+        </Modal>
+      )}
     </main>
   );
 }

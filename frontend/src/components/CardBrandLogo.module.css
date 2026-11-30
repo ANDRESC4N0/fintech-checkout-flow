@@ -1,0 +1,30 @@
+.visa {
+  font-weight: 800;
+  font-style: italic;
+  color: #1a1f71;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+.mastercard {
+  display: inline-flex;
+  align-items: center;
+}
+
+.circleRed {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #eb001b;
+  display: inline-block;
+}
+
+.circleYellow {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #f79e1b;
+  display: inline-block;
+  margin-left: -7px;
+  mix-blend-mode: multiply;
+}
