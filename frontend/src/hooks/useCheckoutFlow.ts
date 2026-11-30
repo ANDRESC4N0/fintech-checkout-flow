@@ -2,7 +2,9 @@ import { useState, useCallback } from 'react';
 import { useAppDispatch } from '../store/hooks';
 import { setCustomer, setCardSummary, type CustomerInfo } from '../store/slices/checkoutSlice';
 import { setStep, closeModal } from '../store/slices/uiSlice';
+import { paymentStarted, paymentSucceeded, paymentFailed } from '../store/slices/transactionSlice';
 import { upsertCustomer } from '../services/customersService';
+import { processPayment } from '../services/paymentsService';
 import { detectCardBrand } from '../utils/cardBrand';
 
 export interface CardFormData {
@@ -51,10 +53,53 @@ export function useCheckoutFlow() {
     [dispatch],
   );
 
+  const confirmPayment = useCallback(
+    async (customerId: string, productId: string, quantity: number) => {
+      if (!cardData) {
+        return;
+      }
+      dispatch(paymentStarted());
+      try {
+        const result = await processPayment({
+          customerId,
+          productId,
+          quantity,
+          card: cardData,
+        });
+        dispatch(
+          paymentSucceeded({
+            transactionId: result.transactionId,
+            status: result.status,
+            deliveryId: result.deliveryId,
+          }),
+        );
+        // The card has been used — drop it from memory immediately.
+        setCardData(null);
+        dispatch(setStep(4));
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'No se pudo procesar el pago';
+        dispatch(paymentFailed(message));
+      }
+    },
+    [dispatch, cardData],
+  );
+
+  const goBackToCardStep = useCallback(() => {
+    dispatch(setStep(2));
+  }, [dispatch]);
+
   const closeCheckout = useCallback(() => {
     setCardData(null);
     dispatch(closeModal());
   }, [dispatch]);
 
-  return { cardData, isSubmitting, submitError, submitCardStep, closeCheckout };
+  return {
+    cardData,
+    isSubmitting,
+    submitError,
+    submitCardStep,
+    confirmPayment,
+    goBackToCardStep,
+    closeCheckout,
+  };
 }
