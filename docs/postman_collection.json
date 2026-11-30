@@ -1,0 +1,1554 @@
+{
+    "item": [
+        {
+            "name": "/",
+            "description": "",
+            "item": [
+                {
+                    "id": "60c9e63e-29b1-4062-b263-3b6bf8df8b70",
+                    "name": "App Controller get Hello",
+                    "request": {
+                        "name": "App Controller get Hello",
+                        "description": {},
+                        "url": {
+                            "path": [
+                                ""
+                            ],
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "method": "GET",
+                        "body": {},
+                        "auth": null
+                    },
+                    "response": [
+                        {
+                            "id": "907057f7-1699-4163-b628-d5390b42d670",
+                            "name": "200",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        ""
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "method": "GET",
+                                "body": {}
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [],
+                            "cookie": [],
+                            "_postman_previewlanguage": "text"
+                        }
+                    ],
+                    "event": [],
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    }
+                }
+            ]
+        },
+        {
+            "name": "products",
+            "description": "",
+            "item": [
+                {
+                    "id": "8803e7d0-8d00-4fac-8c53-886d57abfe9a",
+                    "name": "List all active products with available stock",
+                    "request": {
+                        "name": "List all active products with available stock",
+                        "description": {},
+                        "url": {
+                            "path": [
+                                "products"
+                            ],
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "method": "GET",
+                        "body": {},
+                        "auth": null
+                    },
+                    "response": [
+                        {
+                            "id": "7ed43a4a-0f4a-4d79-b9eb-5f5045915beb",
+                            "name": "200",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "products"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {}
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "[\n  {\n    \"id\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n    \"name\": \"Audífonos Inalámbricos\",\n    \"description\": \"Audífonos inalámbricos tipo diadema con cancelación activa de ruido y hasta 30 horas de batería.\",\n    \"price\": 25990000,\n    \"stock\": 15,\n    \"imageUrl\": \"https://images.example.com/products/audifonos.jpg\"\n  },\n  {\n    \"id\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n    \"name\": \"Audífonos Inalámbricos\",\n    \"description\": \"Audífonos inalámbricos tipo diadema con cancelación activa de ruido y hasta 30 horas de batería.\",\n    \"price\": 25990000,\n    \"stock\": 15,\n    \"imageUrl\": \"https://images.example.com/products/audifonos.jpg\"\n  }\n]",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        }
+                    ],
+                    "event": [],
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    }
+                },
+                {
+                    "name": "{id}",
+                    "description": "",
+                    "item": [
+                        {
+                            "id": "c1fcc028-5e70-4ca3-b5d9-ed85b739efe0",
+                            "name": "Get a single product by id",
+                            "request": {
+                                "name": "Get a single product by id",
+                                "description": {},
+                                "url": {
+                                    "path": [
+                                        "products",
+                                        ":id"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": [
+                                        {
+                                            "type": "any",
+                                            "value": "string",
+                                            "key": "id",
+                                            "disabled": false,
+                                            "description": {
+                                                "content": "(Required) Product UUID",
+                                                "type": "text/plain"
+                                            }
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {},
+                                "auth": null
+                            },
+                            "response": [
+                                {
+                                    "id": "436e92b2-21d6-4d5b-89e6-4989913ccdd6",
+                                    "name": "200",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "products",
+                                                ":id"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": [
+                                                {
+                                                    "disabled": false,
+                                                    "description": {
+                                                        "content": "(Required) Product UUID",
+                                                        "type": "text/plain"
+                                                    },
+                                                    "type": "any",
+                                                    "value": "string",
+                                                    "key": "id"
+                                                }
+                                            ]
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n  \"id\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"name\": \"Audífonos Inalámbricos\",\n  \"description\": \"Audífonos inalámbricos tipo diadema con cancelación activa de ruido y hasta 30 horas de batería.\",\n  \"price\": 25990000,\n  \"stock\": 15,\n  \"imageUrl\": \"https://images.example.com/products/audifonos.jpg\"\n}",
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "json"
+                                },
+                                {
+                                    "id": "fb88b67b-4f2b-4ce2-bdfe-5ff95f12ad77",
+                                    "name": "Product not found",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "products",
+                                                ":id"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": [
+                                                {
+                                                    "disabled": false,
+                                                    "description": {
+                                                        "content": "(Required) Product UUID",
+                                                        "type": "text/plain"
+                                                    },
+                                                    "type": "any",
+                                                    "value": "string",
+                                                    "key": "id"
+                                                }
+                                            ]
+                                        },
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "Not Found",
+                                    "code": 404,
+                                    "header": [],
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "text"
+                                }
+                            ],
+                            "event": [],
+                            "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "customers",
+            "description": "",
+            "item": [
+                {
+                    "id": "5067ae17-dd6f-4f3a-8bae-e021e592f191",
+                    "name": "Create a customer, or update it if the email already exists (upsert by email)",
+                    "request": {
+                        "name": "Create a customer, or update it if the email already exists (upsert by email)",
+                        "description": {},
+                        "url": {
+                            "path": [
+                                "customers"
+                            ],
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"fullName\": \"Juana Pérez\",\n  \"email\": \"juana.perez@example.com\",\n  \"address\": \"Calle 123 # 45-67\",\n  \"city\": \"Bogotá\",\n  \"phone\": \"+573001234567\",\n  \"department\": \"Cundinamarca\"\n}",
+                            "options": {
+                                "raw": {
+                                    "headerFamily": "json",
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": null
+                    },
+                    "response": [
+                        {
+                            "id": "04d08280-9a84-4f85-bb37-5544a23fd640",
+                            "name": "201",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "customers"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"fullName\": \"Juana Pérez\",\n  \"email\": \"juana.perez@example.com\",\n  \"address\": \"Calle 123 # 45-67\",\n  \"city\": \"Bogotá\",\n  \"phone\": \"+573001234567\",\n  \"department\": \"Cundinamarca\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"id\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"fullName\": \"Juana Pérez\",\n  \"email\": \"juana.perez@example.com\",\n  \"address\": \"Calle 123 # 45-67\",\n  \"city\": \"Bogotá\",\n  \"phone\": \"+573001234567\",\n  \"department\": \"Cundinamarca\"\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        }
+                    ],
+                    "event": [],
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    }
+                },
+                {
+                    "name": "{id}",
+                    "description": "",
+                    "item": [
+                        {
+                            "id": "4ab770c3-ecb3-4272-b0c9-cbd16ed35550",
+                            "name": "Get a single customer by id",
+                            "request": {
+                                "name": "Get a single customer by id",
+                                "description": {},
+                                "url": {
+                                    "path": [
+                                        "customers",
+                                        ":id"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": [
+                                        {
+                                            "type": "any",
+                                            "value": "string",
+                                            "key": "id",
+                                            "disabled": false,
+                                            "description": {
+                                                "content": "(Required) Customer UUID",
+                                                "type": "text/plain"
+                                            }
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {},
+                                "auth": null
+                            },
+                            "response": [
+                                {
+                                    "id": "f4099ce8-1743-4c2c-90d8-3c2237145ca4",
+                                    "name": "200",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "customers",
+                                                ":id"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": [
+                                                {
+                                                    "disabled": false,
+                                                    "description": {
+                                                        "content": "(Required) Customer UUID",
+                                                        "type": "text/plain"
+                                                    },
+                                                    "type": "any",
+                                                    "value": "string",
+                                                    "key": "id"
+                                                }
+                                            ]
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n  \"id\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"fullName\": \"Juana Pérez\",\n  \"email\": \"juana.perez@example.com\",\n  \"address\": \"Calle 123 # 45-67\",\n  \"city\": \"Bogotá\",\n  \"phone\": \"+573001234567\",\n  \"department\": \"Cundinamarca\"\n}",
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "json"
+                                },
+                                {
+                                    "id": "bc408d17-e98f-4ca3-ba4a-d25372356994",
+                                    "name": "Customer not found",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "customers",
+                                                ":id"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": [
+                                                {
+                                                    "disabled": false,
+                                                    "description": {
+                                                        "content": "(Required) Customer UUID",
+                                                        "type": "text/plain"
+                                                    },
+                                                    "type": "any",
+                                                    "value": "string",
+                                                    "key": "id"
+                                                }
+                                            ]
+                                        },
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "Not Found",
+                                    "code": 404,
+                                    "header": [],
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "text"
+                                }
+                            ],
+                            "event": [],
+                            "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "transactions",
+            "description": "",
+            "item": [
+                {
+                    "id": "99409094-3336-496d-b097-cffbfa31bf10",
+                    "name": "Create a PENDING transaction, computing fees, total and integrity hash",
+                    "request": {
+                        "name": "Create a PENDING transaction, computing fees, total and integrity hash",
+                        "description": {},
+                        "url": {
+                            "path": [
+                                "transactions"
+                            ],
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "headerFamily": "json",
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": null
+                    },
+                    "response": [
+                        {
+                            "id": "d28f3c89-fedc-47cb-bb66-880cca5f5219",
+                            "name": "201",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "transactions"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"id\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1,\n  \"unitPrice\": 25990000,\n  \"baseFee\": 500000,\n  \"deliveryFee\": 800000,\n  \"totalAmount\": 27290000,\n  \"currency\": \"COP\",\n  \"status\": \"PENDING\",\n  \"paymentReference\": \"TXN-4f2b6c9a-1b3b-4a7a-9c3e-1a2b3c4d5e6f\",\n  \"integrityHash\": \"b1946ac92492d2347c6235b4d2611184...\",\n  \"cardLastFour\": \"4242\",\n  \"cardBrand\": \"VISA\",\n  \"errorReason\": \"string\"\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
+                            "id": "39efa634-6ab6-420d-9159-5b586da5f0bc",
+                            "name": "Insufficient stock",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "transactions"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [],
+                            "cookie": [],
+                            "_postman_previewlanguage": "text"
+                        },
+                        {
+                            "id": "b40710c9-80c0-4d50-8f79-75fd03cb85dd",
+                            "name": "Customer or product not found",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "transactions"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [],
+                            "cookie": [],
+                            "_postman_previewlanguage": "text"
+                        }
+                    ],
+                    "event": [],
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    }
+                },
+                {
+                    "name": "{id}",
+                    "description": "",
+                    "item": [
+                        {
+                            "id": "bc65e369-9473-4dab-a99e-70c3fc0c1b76",
+                            "name": "Get a single transaction by id",
+                            "request": {
+                                "name": "Get a single transaction by id",
+                                "description": {},
+                                "url": {
+                                    "path": [
+                                        "transactions",
+                                        ":id"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": [
+                                        {
+                                            "type": "any",
+                                            "value": "string",
+                                            "key": "id",
+                                            "disabled": false,
+                                            "description": {
+                                                "content": "(Required) Transaction UUID",
+                                                "type": "text/plain"
+                                            }
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {},
+                                "auth": null
+                            },
+                            "response": [
+                                {
+                                    "id": "5fe53d14-2f7b-49c9-8b60-eeb064196295",
+                                    "name": "200",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "transactions",
+                                                ":id"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": [
+                                                {
+                                                    "disabled": false,
+                                                    "description": {
+                                                        "content": "(Required) Transaction UUID",
+                                                        "type": "text/plain"
+                                                    },
+                                                    "type": "any",
+                                                    "value": "string",
+                                                    "key": "id"
+                                                }
+                                            ]
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n  \"id\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1,\n  \"unitPrice\": 25990000,\n  \"baseFee\": 500000,\n  \"deliveryFee\": 800000,\n  \"totalAmount\": 27290000,\n  \"currency\": \"COP\",\n  \"status\": \"PENDING\",\n  \"paymentReference\": \"TXN-4f2b6c9a-1b3b-4a7a-9c3e-1a2b3c4d5e6f\",\n  \"integrityHash\": \"b1946ac92492d2347c6235b4d2611184...\",\n  \"cardLastFour\": \"4242\",\n  \"cardBrand\": \"VISA\",\n  \"errorReason\": \"string\"\n}",
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "json"
+                                },
+                                {
+                                    "id": "05324651-22aa-4242-a7a4-210712c8eb11",
+                                    "name": "Transaction not found",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "transactions",
+                                                ":id"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": [
+                                                {
+                                                    "disabled": false,
+                                                    "description": {
+                                                        "content": "(Required) Transaction UUID",
+                                                        "type": "text/plain"
+                                                    },
+                                                    "type": "any",
+                                                    "value": "string",
+                                                    "key": "id"
+                                                }
+                                            ]
+                                        },
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "Not Found",
+                                    "code": 404,
+                                    "header": [],
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "text"
+                                }
+                            ],
+                            "event": [],
+                            "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                            }
+                        },
+                        {
+                            "id": "9051f4df-8196-483d-8ad9-2cc57bdeb438",
+                            "name": "Update a transaction status and payment provider metadata",
+                            "request": {
+                                "name": "Update a transaction status and payment provider metadata",
+                                "description": {},
+                                "url": {
+                                    "path": [
+                                        "transactions",
+                                        ":id"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": [
+                                        {
+                                            "type": "any",
+                                            "value": "string",
+                                            "key": "id",
+                                            "disabled": false,
+                                            "description": {
+                                                "content": "(Required) Transaction UUID",
+                                                "type": "text/plain"
+                                            }
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "PATCH",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"status\": \"APPROVED\",\n  \"paymentProviderTransactionId\": \"ext-12345\",\n  \"cardLastFour\": \"4242\",\n  \"cardBrand\": \"VISA\",\n  \"errorReason\": \"Insufficient funds\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "auth": null
+                            },
+                            "response": [
+                                {
+                                    "id": "3da85ab5-c712-4dbd-a0b2-71f8d5803a0f",
+                                    "name": "200",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "transactions",
+                                                ":id"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": [
+                                                {
+                                                    "disabled": false,
+                                                    "description": {
+                                                        "content": "(Required) Transaction UUID",
+                                                        "type": "text/plain"
+                                                    },
+                                                    "type": "any",
+                                                    "value": "string",
+                                                    "key": "id"
+                                                }
+                                            ]
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            },
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "PATCH",
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n  \"status\": \"APPROVED\",\n  \"paymentProviderTransactionId\": \"ext-12345\",\n  \"cardLastFour\": \"4242\",\n  \"cardBrand\": \"VISA\",\n  \"errorReason\": \"Insufficient funds\"\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "headerFamily": "json",
+                                                    "language": "json"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n  \"id\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1,\n  \"unitPrice\": 25990000,\n  \"baseFee\": 500000,\n  \"deliveryFee\": 800000,\n  \"totalAmount\": 27290000,\n  \"currency\": \"COP\",\n  \"status\": \"PENDING\",\n  \"paymentReference\": \"TXN-4f2b6c9a-1b3b-4a7a-9c3e-1a2b3c4d5e6f\",\n  \"integrityHash\": \"b1946ac92492d2347c6235b4d2611184...\",\n  \"cardLastFour\": \"4242\",\n  \"cardBrand\": \"VISA\",\n  \"errorReason\": \"string\"\n}",
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "json"
+                                },
+                                {
+                                    "id": "ae05fd52-5f20-4e74-8a26-f29922e2a716",
+                                    "name": "Transaction not found",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "transactions",
+                                                ":id"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": [
+                                                {
+                                                    "disabled": false,
+                                                    "description": {
+                                                        "content": "(Required) Transaction UUID",
+                                                        "type": "text/plain"
+                                                    },
+                                                    "type": "any",
+                                                    "value": "string",
+                                                    "key": "id"
+                                                }
+                                            ]
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "PATCH",
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n  \"status\": \"APPROVED\",\n  \"paymentProviderTransactionId\": \"ext-12345\",\n  \"cardLastFour\": \"4242\",\n  \"cardBrand\": \"VISA\",\n  \"errorReason\": \"Insufficient funds\"\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "headerFamily": "json",
+                                                    "language": "json"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "status": "Not Found",
+                                    "code": 404,
+                                    "header": [],
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "text"
+                                }
+                            ],
+                            "event": [],
+                            "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "deliveries",
+            "description": "",
+            "item": [
+                {
+                    "id": "3a30d5b9-a7f3-4a13-850d-8bd0d31e762e",
+                    "name": "Create a delivery for an APPROVED transaction, atomically decrementing product stock",
+                    "request": {
+                        "name": "Create a delivery for an APPROVED transaction, atomically decrementing product stock",
+                        "description": {},
+                        "url": {
+                            "path": [
+                                "deliveries"
+                            ],
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"transactionId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\"\n}",
+                            "options": {
+                                "raw": {
+                                    "headerFamily": "json",
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": null
+                    },
+                    "response": [
+                        {
+                            "id": "b5bbc0fa-2362-4429-a9f8-8ee48fb48784",
+                            "name": "201",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "deliveries"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"transactionId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"id\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"transactionId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1,\n  \"fullName\": \"Juana Pérez\",\n  \"address\": \"Calle 123 # 45-67\",\n  \"city\": \"Bogotá\",\n  \"status\": \"PENDING\",\n  \"phone\": \"+573001234567\",\n  \"notes\": \"string\"\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
+                            "id": "dc433a2a-336c-4095-8fc4-f286cdb5fdf4",
+                            "name": "Transaction is not APPROVED or stock is insufficient",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "deliveries"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"transactionId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [],
+                            "cookie": [],
+                            "_postman_previewlanguage": "text"
+                        },
+                        {
+                            "id": "b0769088-45a4-415a-8a86-dc275d85546b",
+                            "name": "Transaction or customer not found",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "deliveries"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"transactionId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [],
+                            "cookie": [],
+                            "_postman_previewlanguage": "text"
+                        },
+                        {
+                            "id": "8ef5fd61-5a7e-48f2-9ce4-d78ddb6e4f0d",
+                            "name": "Delivery already exists for this transaction",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "deliveries"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"transactionId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Conflict",
+                            "code": 409,
+                            "header": [],
+                            "cookie": [],
+                            "_postman_previewlanguage": "text"
+                        }
+                    ],
+                    "event": [],
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    }
+                },
+                {
+                    "name": "{id}",
+                    "description": "",
+                    "item": [
+                        {
+                            "id": "3fb93559-eee7-4d9d-9be1-c48e917f75f1",
+                            "name": "Get a single delivery by id",
+                            "request": {
+                                "name": "Get a single delivery by id",
+                                "description": {},
+                                "url": {
+                                    "path": [
+                                        "deliveries",
+                                        ":id"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": [
+                                        {
+                                            "type": "any",
+                                            "value": "string",
+                                            "key": "id",
+                                            "disabled": false,
+                                            "description": {
+                                                "content": "(Required) Delivery UUID",
+                                                "type": "text/plain"
+                                            }
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {},
+                                "auth": null
+                            },
+                            "response": [
+                                {
+                                    "id": "3d555e56-926d-42d4-b64a-f2137b664c0f",
+                                    "name": "200",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "deliveries",
+                                                ":id"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": [
+                                                {
+                                                    "disabled": false,
+                                                    "description": {
+                                                        "content": "(Required) Delivery UUID",
+                                                        "type": "text/plain"
+                                                    },
+                                                    "type": "any",
+                                                    "value": "string",
+                                                    "key": "id"
+                                                }
+                                            ]
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n  \"id\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"transactionId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1,\n  \"fullName\": \"Juana Pérez\",\n  \"address\": \"Calle 123 # 45-67\",\n  \"city\": \"Bogotá\",\n  \"status\": \"PENDING\",\n  \"phone\": \"+573001234567\",\n  \"notes\": \"string\"\n}",
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "json"
+                                },
+                                {
+                                    "id": "f9ab0c27-4edf-49ba-ad06-027d9e18c5d6",
+                                    "name": "Delivery not found",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "deliveries",
+                                                ":id"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": [
+                                                {
+                                                    "disabled": false,
+                                                    "description": {
+                                                        "content": "(Required) Delivery UUID",
+                                                        "type": "text/plain"
+                                                    },
+                                                    "type": "any",
+                                                    "value": "string",
+                                                    "key": "id"
+                                                }
+                                            ]
+                                        },
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "Not Found",
+                                    "code": 404,
+                                    "header": [],
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "text"
+                                }
+                            ],
+                            "event": [],
+                            "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "payments",
+            "description": "",
+            "item": [
+                {
+                    "id": "cb935d60-cfe2-4f73-9d15-6eda4ef90e3a",
+                    "name": "Process a card payment: tokenize, charge, and create the delivery if approved",
+                    "request": {
+                        "name": "Process a card payment: tokenize, charge, and create the delivery if approved",
+                        "description": {},
+                        "url": {
+                            "path": [
+                                "payments"
+                            ],
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "method": "POST",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1,\n  \"card\": {\n    \"number\": \"4242424242424242\",\n    \"cvc\": \"123\",\n    \"expMonth\": \"12\",\n    \"expYear\": \"29\",\n    \"cardHolder\": \"Juana Pérez\"\n  }\n}",
+                            "options": {
+                                "raw": {
+                                    "headerFamily": "json",
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": null
+                    },
+                    "response": [
+                        {
+                            "id": "c5d8466d-7505-4421-9e16-016c100771ca",
+                            "name": "201",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "payments"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1,\n  \"card\": {\n    \"number\": \"4242424242424242\",\n    \"cvc\": \"123\",\n    \"expMonth\": \"12\",\n    \"expYear\": \"29\",\n    \"cardHolder\": \"Juana Pérez\"\n  }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"transactionId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"status\": \"APPROVED\",\n  \"deliveryId\": \"string\"\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
+                            "id": "f2de80fb-2763-44df-bd0e-4cd2253414ec",
+                            "name": "Insufficient stock",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "payments"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1,\n  \"card\": {\n    \"number\": \"4242424242424242\",\n    \"cvc\": \"123\",\n    \"expMonth\": \"12\",\n    \"expYear\": \"29\",\n    \"cardHolder\": \"Juana Pérez\"\n  }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [],
+                            "cookie": [],
+                            "_postman_previewlanguage": "text"
+                        },
+                        {
+                            "id": "c659cecf-50ac-49de-ab77-d99e5796727d",
+                            "name": "Customer or product not found",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "payments"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1,\n  \"card\": {\n    \"number\": \"4242424242424242\",\n    \"cvc\": \"123\",\n    \"expMonth\": \"12\",\n    \"expYear\": \"29\",\n    \"cardHolder\": \"Juana Pérez\"\n  }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [],
+                            "cookie": [],
+                            "_postman_previewlanguage": "text"
+                        },
+                        {
+                            "id": "76d03cb9-a10c-4b28-96c4-06c93b456169",
+                            "name": "Payment gateway error",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "payments"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"customerId\": \"d20e3138-8238-4b78-b439-8766ad4622fc\",\n  \"productId\": \"6ae377ea-e042-47f3-ac0a-714c46a44200\",\n  \"quantity\": 1,\n  \"card\": {\n    \"number\": \"4242424242424242\",\n    \"cvc\": \"123\",\n    \"expMonth\": \"12\",\n    \"expYear\": \"29\",\n    \"cardHolder\": \"Juana Pérez\"\n  }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Gateway",
+                            "code": 502,
+                            "header": [],
+                            "cookie": [],
+                            "_postman_previewlanguage": "text"
+                        }
+                    ],
+                    "event": [],
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    }
+                }
+            ]
+        }
+    ],
+    "event": [],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:3000"
+        }
+    ],
+    "info": {
+        "_postman_id": "7c24f6e5-d853-42cb-904e-187b65422a48",
+        "name": "Checkout Flow API",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": {
+            "content": "API for the fintech checkout flow technical test.\n\nSandbox test cards for POST /payments (any future expiration date, any 3-digit CVC):\n- 4242 4242 4242 4242 → APPROVED\n- 4111 1111 1111 1111 → DECLINED\n- any other number → ERROR",
+            "type": "text/plain"
+        }
+    }
+}

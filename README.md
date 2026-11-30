@@ -1,5 +1,23 @@
 # fintech-checkout-flow
 
+## Backend — API Docs
+
+- Swagger UI: `http://localhost:3000/api/docs` (once the backend is running locally)
+- Raw OpenAPI JSON: `http://localhost:3000/api/docs-json`
+- Postman Collection: [`docs/postman_collection.json`](docs/postman_collection.json) — generated from
+  the OpenAPI JSON above (`openapi-to-postmanv2`), import it directly into Postman. It already
+  includes a `baseUrl` variable (`http://localhost:3000`) and realistic example payloads.
+
+### Sandbox test cards
+
+For `POST /payments` (any future expiration date, any 3-digit CVC):
+
+| Card number | Result |
+|---|---|
+| `4242 4242 4242 4242` | `APPROVED` |
+| `4111 1111 1111 1111` | `DECLINED` |
+| any other number | `ERROR` |
+
 ## Backend — Test Coverage
 
 Jest unit tests, run from `/backend`:
