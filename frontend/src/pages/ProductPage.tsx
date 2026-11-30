@@ -9,6 +9,7 @@ import { formatPrice } from '../utils/currency';
 import { clampQuantity } from '../utils/quantity';
 import Modal from '../components/Modal';
 import CreditCardModal from './CreditCardModal';
+import SummaryStep from './SummaryStep';
 import styles from './ProductPage.module.css';
 
 export function ProductPage() {
@@ -17,7 +18,16 @@ export function ProductPage() {
   const dispatch = useAppDispatch();
   const [quantity, setLocalQuantity] = useState(1);
   const { currentStep, isModalOpen } = useAppSelector((state) => state.ui);
-  const { isSubmitting, submitError, submitCardStep, closeCheckout } = useCheckoutFlow();
+  const checkout = useAppSelector((state) => state.checkout);
+  const transaction = useAppSelector((state) => state.transaction);
+  const {
+    isSubmitting,
+    submitError,
+    submitCardStep,
+    confirmPayment,
+    goBackToCardStep,
+    closeCheckout,
+  } = useCheckoutFlow();
 
   useEffect(() => {
     if (product) {
@@ -111,6 +121,22 @@ export function ProductPage() {
             isSubmitting={isSubmitting}
             submitError={submitError}
             onSubmit={submitCardStep}
+          />
+        </Modal>
+      )}
+
+      {isModalOpen && currentStep === 3 && checkout.customerId && (
+        <Modal onClose={closeCheckout} title="Resumen del pago">
+          <SummaryStep
+            productName={product.name}
+            unitPrice={product.price}
+            quantity={checkout.quantity}
+            cardLastFour={checkout.cardLastFour}
+            cardBrand={checkout.cardBrand ?? 'UNKNOWN'}
+            isProcessing={transaction.isProcessing}
+            error={transaction.error}
+            onConfirm={() => confirmPayment(checkout.customerId!, product.id, checkout.quantity)}
+            onBack={goBackToCardStep}
           />
         </Modal>
       )}

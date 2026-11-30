@@ -4,16 +4,20 @@ import { Provider } from 'react-redux';
 import type { ReactNode } from 'react';
 import checkoutReducer from '../store/slices/checkoutSlice';
 import uiReducer from '../store/slices/uiSlice';
+import transactionReducer from '../store/slices/transactionSlice';
 import { upsertCustomer } from '../services/customersService';
+import { processPayment } from '../services/paymentsService';
 import { useCheckoutFlow } from './useCheckoutFlow';
 
 jest.mock('../services/customersService');
+jest.mock('../services/paymentsService');
 
 const mockedUpsertCustomer = upsertCustomer as jest.Mock;
+const mockedProcessPayment = processPayment as jest.Mock;
 
 function renderWithStore() {
   const store = configureStore({
-    reducer: { checkout: checkoutReducer, ui: uiReducer },
+    reducer: { checkout: checkoutReducer, ui: uiReducer, transaction: transactionReducer },
   });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <Provider store={store}>{children}</Provider>
@@ -40,6 +44,7 @@ const card = {
 describe('useCheckoutFlow', () => {
   beforeEach(() => {
     mockedUpsertCustomer.mockReset();
+    mockedProcessPayment.mockReset();
   });
 
   it('upserts the customer, stores only the card summary in redux, and advances to step 3', async () => {
@@ -119,5 +124,103 @@ describe('useCheckoutFlow', () => {
 
     expect(result.current.cardData).toBeNull();
     expect(store.getState().ui.isModalOpen).toBe(false);
+  });
+
+  describe('confirmPayment', () => {
+    async function withSubmittedCard() {
+      mockedUpsertCustomer.mockResolvedValue({ id: 'cust-1', ...shipping });
+      const rendered = renderWithStore();
+      await act(async () => {
+        await rendered.result.current.submitCardStep({ card, shipping });
+      });
+      return rendered;
+    }
+
+    it('processes the payment, stores the result, advances to step 4, and clears the card', async () => {
+      const { result, store } = await withSubmittedCard();
+      mockedProcessPayment.mockResolvedValue({
+        transactionId: 'txn-1',
+        status: 'APPROVED',
+        deliveryId: 'deliv-1',
+      });
+
+      await act(async () => {
+        await result.current.confirmPayment('cust-1', 'prod-1', 2);
+      });
+
+      expect(mockedProcessPayment).toHaveBeenCalledWith({
+        customerId: 'cust-1',
+        productId: 'prod-1',
+        quantity: 2,
+        card,
+      });
+      const state = store.getState();
+      expect(state.transaction.transactionId).toBe('txn-1');
+      expect(state.transaction.status).toBe('APPROVED');
+      expect(state.transaction.deliveryId).toBe('deliv-1');
+      expect(state.transaction.isProcessing).toBe(false);
+      expect(state.ui.currentStep).toBe(4);
+      expect(result.current.cardData).toBeNull();
+    });
+
+    it('treats a DECLINED result as a successful HTTP call, not an error', async () => {
+      const { result, store } = await withSubmittedCard();
+      mockedProcessPayment.mockResolvedValue({
+        transactionId: 'txn-1',
+        status: 'DECLINED',
+        deliveryId: null,
+      });
+
+      await act(async () => {
+        await result.current.confirmPayment('cust-1', 'prod-1', 2);
+      });
+
+      expect(store.getState().transaction.status).toBe('DECLINED');
+      expect(store.getState().transaction.error).toBeNull();
+    });
+
+    it('stores an error and does not advance the step when the request fails', async () => {
+      const { result, store } = await withSubmittedCard();
+      mockedProcessPayment.mockRejectedValue(new Error('gateway unreachable'));
+
+      await act(async () => {
+        await result.current.confirmPayment('cust-1', 'prod-1', 2);
+      });
+
+      const state = store.getState();
+      expect(state.transaction.error).toBe('gateway unreachable');
+      expect(state.ui.currentStep).toBe(3);
+    });
+
+    it('falls back to a generic message when the rejection is not an Error', async () => {
+      const { result, store } = await withSubmittedCard();
+      mockedProcessPayment.mockRejectedValue('some string rejection');
+
+      await act(async () => {
+        await result.current.confirmPayment('cust-1', 'prod-1', 2);
+      });
+
+      expect(store.getState().transaction.error).toBe('No se pudo procesar el pago');
+    });
+
+    it('does nothing when there is no in-memory card data', async () => {
+      const { result } = renderWithStore();
+
+      await act(async () => {
+        await result.current.confirmPayment('cust-1', 'prod-1', 2);
+      });
+
+      expect(mockedProcessPayment).not.toHaveBeenCalled();
+    });
+  });
+
+  it('goBackToCardStep moves the flow back to step 2', () => {
+    const { result, store } = renderWithStore();
+
+    act(() => {
+      result.current.goBackToCardStep();
+    });
+
+    expect(store.getState().ui.currentStep).toBe(2);
   });
 });

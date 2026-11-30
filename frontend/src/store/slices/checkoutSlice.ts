@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import type { CardBrand } from '../../utils/cardBrand';
 
 export interface CustomerInfo {
   fullName: string;
@@ -23,7 +24,7 @@ export interface CheckoutState {
   quantity: number;
   amounts: CheckoutAmounts | null;
   cardLastFour: string | null;
-  cardBrand: string | null;
+  cardBrand: CardBrand | null;
 }
 
 export const initialCheckoutState: CheckoutState = {
@@ -51,7 +52,7 @@ const checkoutSlice = createSlice({
     },
     // Only the safe, non-sensitive bits derived from the card are ever stored —
     // the full card number/cvc/expiry never enter Redux state.
-    setCardSummary(state, action: PayloadAction<{ lastFour: string; brand: string }>) {
+    setCardSummary(state, action: PayloadAction<{ lastFour: string; brand: CardBrand }>) {
       state.cardLastFour = action.payload.lastFour;
       state.cardBrand = action.payload.brand;
     },

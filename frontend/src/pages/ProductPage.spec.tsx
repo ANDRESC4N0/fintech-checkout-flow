@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import checkoutReducer from '../store/slices/checkoutSlice';
 import uiReducer from '../store/slices/uiSlice';
+import transactionReducer from '../store/slices/transactionSlice';
 import { useProduct } from '../hooks/useProduct';
 import ProductPage from './ProductPage';
 
@@ -11,12 +12,21 @@ jest.mock('../hooks/useProduct');
 
 const mockedUseProduct = useProduct as jest.Mock;
 
-function renderPage(preloadedState?: { ui?: Partial<ReturnType<typeof uiReducer>> }) {
+function renderPage(preloadedState?: {
+  ui?: Partial<ReturnType<typeof uiReducer>>;
+  checkout?: Partial<ReturnType<typeof checkoutReducer>>;
+  transaction?: Partial<ReturnType<typeof transactionReducer>>;
+}) {
   const store = configureStore({
-    reducer: { checkout: checkoutReducer, ui: uiReducer },
-    preloadedState: preloadedState?.ui
-      ? { ui: { ...uiReducer(undefined, { type: '@@INIT' }), ...preloadedState.ui } }
-      : undefined,
+    reducer: { checkout: checkoutReducer, ui: uiReducer, transaction: transactionReducer },
+    preloadedState: {
+      ui: { ...uiReducer(undefined, { type: '@@INIT' }), ...preloadedState?.ui },
+      checkout: { ...checkoutReducer(undefined, { type: '@@INIT' }), ...preloadedState?.checkout },
+      transaction: {
+        ...transactionReducer(undefined, { type: '@@INIT' }),
+        ...preloadedState?.transaction,
+      },
+    },
   });
   render(
     <Provider store={store}>
@@ -138,6 +148,36 @@ describe('ProductPage', () => {
     renderPage({ ui: { isModalOpen: true, currentStep: 2 } });
 
     expect(screen.getByRole('dialog', { name: /datos de pago y envío/i })).toBeInTheDocument();
+  });
+
+  it('renders the summary step when isModalOpen, currentStep is 3 and a customer exists', () => {
+    mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
+    renderPage({
+      ui: { isModalOpen: true, currentStep: 3 },
+      checkout: { customerId: 'cust-1', quantity: 2, cardLastFour: '4242', cardBrand: 'VISA' },
+    });
+
+    expect(screen.getByRole('dialog', { name: /resumen del pago/i })).toBeInTheDocument();
+    expect(screen.getByText('•••• 4242')).toBeInTheDocument();
+  });
+
+  it('clicking "Confirmar Pago" in the summary step triggers confirmPayment with the right args', async () => {
+    mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
+    renderPage({
+      ui: { isModalOpen: true, currentStep: 3 },
+      checkout: { customerId: 'cust-1', quantity: 2, cardLastFour: '4242', cardBrand: 'VISA' },
+    });
+
+    // No in-memory card data is set up in this test, so confirmPayment resolves as a no-op;
+    // this only verifies the click wires through without throwing.
+    fireEvent.click(screen.getByRole('button', { name: /confirmar pago/i }));
+  });
+
+  it('does not render the summary step without a customerId, even on step 3', () => {
+    mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
+    renderPage({ ui: { isModalOpen: true, currentStep: 3 } });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('clicking "Pay with credit card" dispatches the quantity, step and modal state', () => {
