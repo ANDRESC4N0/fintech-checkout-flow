@@ -10,6 +10,7 @@ import { DeliveryEntity } from './domain/entities/delivery.entity';
 import { ProductsModule } from './modules/products/products.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
+import { DeliveriesModule } from './modules/deliveries/deliveries.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { TransactionsModule } from './modules/transactions/transactions.module';
     ProductsModule,
     CustomersModule,
     TransactionsModule,
+    DeliveriesModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
