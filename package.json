@@ -1,0 +1,12 @@
+{
+  "name": "fintech-checkout-flow",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Monorepo root — git hooks and shared tooling",
+  "scripts": {
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
+  }
+}
