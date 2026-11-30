@@ -25,8 +25,18 @@ async function bootstrap() {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Checkout Flow API')
-    .setDescription('API for the fintech checkout flow technical test')
+    .setDescription(
+      [
+        'API for the fintech checkout flow technical test.',
+        '',
+        'Sandbox test cards for POST /payments (any future expiration date, any 3-digit CVC):',
+        '- 4242 4242 4242 4242 → APPROVED',
+        '- 4111 1111 1111 1111 → DECLINED',
+        '- any other number → ERROR',
+      ].join('\n'),
+    )
     .setVersion('1.0')
+    .addServer(`http://localhost:${process.env.PORT ?? 3000}`, 'Local')
     .build();
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, swaggerDocument);
