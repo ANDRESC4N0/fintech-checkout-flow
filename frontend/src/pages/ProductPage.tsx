@@ -7,14 +7,16 @@ import { setQuantity } from '../store/slices/checkoutSlice';
 import { setStep, openModal } from '../store/slices/uiSlice';
 import { formatPrice } from '../utils/currency';
 import { clampQuantity } from '../utils/quantity';
+import { computeAmounts } from '../utils/computeAmounts';
 import Modal from '../components/Modal';
 import CreditCardModal from './CreditCardModal';
 import SummaryStep from './SummaryStep';
+import TransactionStatusStep from './TransactionStatusStep';
 import styles from './ProductPage.module.css';
 
 export function ProductPage() {
   const { id } = useParams<{ id: string }>();
-  const { product, status, error } = useProduct(id);
+  const { product, status, error, reload } = useProduct(id);
   const dispatch = useAppDispatch();
   const [quantity, setLocalQuantity] = useState(1);
   const { currentStep, isModalOpen } = useAppSelector((state) => state.ui);
@@ -26,7 +28,9 @@ export function ProductPage() {
     submitCardStep,
     confirmPayment,
     goBackToCardStep,
+    retryPayment,
     closeCheckout,
+    restartCheckout,
   } = useCheckoutFlow();
 
   useEffect(() => {
@@ -58,6 +62,12 @@ export function ProductPage() {
     dispatch(setQuantity(quantity));
     dispatch(setStep(2));
     dispatch(openModal());
+  };
+
+  const handleBackToStart = () => {
+    restartCheckout();
+    setLocalQuantity(1);
+    reload();
   };
 
   return (
@@ -137,6 +147,22 @@ export function ProductPage() {
             error={transaction.error}
             onConfirm={() => confirmPayment(checkout.customerId!, product.id, checkout.quantity)}
             onBack={goBackToCardStep}
+          />
+        </Modal>
+      )}
+
+      {isModalOpen && currentStep === 4 && transaction.status && checkout.customer && (
+        <Modal onClose={closeCheckout} title="Estado del pago">
+          <TransactionStatusStep
+            status={transaction.status}
+            transactionId={transaction.transactionId}
+            productName={product.name}
+            quantity={checkout.quantity}
+            totalAmount={computeAmounts(product.price, checkout.quantity).totalAmount}
+            address={checkout.customer.address}
+            city={checkout.customer.city}
+            onRetry={retryPayment}
+            onBackToStart={handleBackToStart}
           />
         </Modal>
       )}

@@ -223,4 +223,53 @@ describe('useCheckoutFlow', () => {
 
     expect(store.getState().ui.currentStep).toBe(2);
   });
+
+  it('retryPayment clears the transaction error/status and moves back to step 2', async () => {
+    const { result, store } = await withSubmittedCardHelper();
+    mockedProcessPayment.mockRejectedValue(new Error('declined'));
+    await act(async () => {
+      await result.current.confirmPayment('cust-1', 'prod-1', 2);
+    });
+    expect(store.getState().transaction.error).toBe('declined');
+
+    act(() => {
+      result.current.retryPayment();
+    });
+
+    const state = store.getState();
+    expect(state.transaction.error).toBeNull();
+    expect(state.ui.currentStep).toBe(2);
+  });
+
+  it('restartCheckout resets checkout and transaction state, closes the modal and goes to step 1', async () => {
+    const { result, store } = await withSubmittedCardHelper();
+    mockedProcessPayment.mockResolvedValue({
+      transactionId: 'txn-1',
+      status: 'APPROVED',
+      deliveryId: 'deliv-1',
+    });
+    await act(async () => {
+      await result.current.confirmPayment('cust-1', 'prod-1', 2);
+    });
+
+    act(() => {
+      result.current.restartCheckout();
+    });
+
+    const state = store.getState();
+    expect(state.checkout.customerId).toBeNull();
+    expect(state.transaction.transactionId).toBeNull();
+    expect(state.ui.isModalOpen).toBe(false);
+    expect(state.ui.currentStep).toBe(1);
+    expect(result.current.cardData).toBeNull();
+  });
+
+  async function withSubmittedCardHelper() {
+    mockedUpsertCustomer.mockResolvedValue({ id: 'cust-1', ...shipping });
+    const rendered = renderWithStore();
+    await act(async () => {
+      await rendered.result.current.submitCardStep({ card, shipping });
+    });
+    return rendered;
+  }
 });
