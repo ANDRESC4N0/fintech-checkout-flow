@@ -17,7 +17,7 @@ const mockedUseCheckoutFlow = useCheckoutFlow as jest.Mock;
 
 function buildCheckoutFlow(overrides: Record<string, unknown> = {}) {
   return {
-    cardData: null,
+    cardToken: null,
     isSubmitting: false,
     submitError: null,
     submitCardStep: jest.fn(),
@@ -67,12 +67,10 @@ const product = {
   imageUrl: 'https://example.com/img.jpg',
 };
 
-const card = {
-  number: '4242424242424242',
-  cvc: '123',
-  expMonth: '12',
-  expYear: '29',
-  cardHolder: 'Juana Pérez',
+const cardToken = {
+  token: 'tok_123',
+  lastFour: '4242',
+  brand: 'VISA',
 };
 
 describe('ProductPage', () => {
@@ -180,7 +178,7 @@ describe('ProductPage', () => {
 
   it('renders the summary step when currentStep is 3, a customer exists and the card is in memory', () => {
     mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
-    mockedUseCheckoutFlow.mockReturnValue(buildCheckoutFlow({ cardData: card }));
+    mockedUseCheckoutFlow.mockReturnValue(buildCheckoutFlow({ cardToken }));
     renderPage({
       ui: { currentStep: 3 },
       checkout: { customerId: 'cust-1', quantity: 2, cardLastFour: '4242', cardBrand: 'VISA' },
@@ -193,7 +191,7 @@ describe('ProductPage', () => {
   it('clicking "Confirmar Pago" in the summary step calls confirmPayment with the right args', () => {
     const confirmPayment = jest.fn();
     mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
-    mockedUseCheckoutFlow.mockReturnValue(buildCheckoutFlow({ cardData: card, confirmPayment }));
+    mockedUseCheckoutFlow.mockReturnValue(buildCheckoutFlow({ cardToken, confirmPayment }));
     renderPage({
       ui: { currentStep: 3 },
       checkout: { customerId: 'cust-1', quantity: 2, cardLastFour: '4242', cardBrand: 'VISA' },

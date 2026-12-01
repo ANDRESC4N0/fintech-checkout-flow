@@ -8,8 +8,6 @@ import {
   GatewayTransactionResult,
   PaymentGatewayError,
   PaymentGatewayPort,
-  TokenizeCardInput,
-  TokenizeCardResult,
 } from '../../domain/ports/payment-gateway.port';
 
 @Injectable()
@@ -19,29 +17,12 @@ export class PaymentGatewayAdapter implements PaymentGatewayPort {
     private readonly configService: ConfigService,
   ) {}
 
-  async tokenizeCard(card: TokenizeCardInput): Promise<TokenizeCardResult> {
-    const publicKey = this.configService.get<string>('PAYMENT_PROVIDER_PUBLIC_KEY');
-
-    const data = await this.request<{ id: string }>({
-      method: 'post',
-      url: '/tokens/cards',
-      data: {
-        number: card.number,
-        cvc: card.cvc,
-        exp_month: card.expMonth,
-        exp_year: card.expYear,
-        card_holder: card.cardHolder,
-      },
-      headers: { Authorization: `Bearer ${publicKey}` },
-    });
-
-    return { token: data.id };
-  }
-
   async createTransaction(
     payload: CreateGatewayTransactionInput,
   ): Promise<GatewayTransactionResult> {
-    const privateKey = this.configService.get<string>('PAYMENT_PROVIDER_PRIVATE_KEY');
+    const privateKey = this.configService.get<string>(
+      'PAYMENT_PROVIDER_PRIVATE_KEY',
+    );
     const acceptanceToken = await this.getAcceptanceToken();
 
     const data = await this.request<{ id: string; status: string }>({
@@ -66,8 +47,12 @@ export class PaymentGatewayAdapter implements PaymentGatewayPort {
     return { providerTransactionId: data.id, status: data.status };
   }
 
-  async getTransaction(providerTransactionId: string): Promise<GatewayTransactionResult> {
-    const privateKey = this.configService.get<string>('PAYMENT_PROVIDER_PRIVATE_KEY');
+  async getTransaction(
+    providerTransactionId: string,
+  ): Promise<GatewayTransactionResult> {
+    const privateKey = this.configService.get<string>(
+      'PAYMENT_PROVIDER_PRIVATE_KEY',
+    );
 
     const data = await this.request<{ id: string; status: string }>({
       method: 'get',
@@ -79,7 +64,9 @@ export class PaymentGatewayAdapter implements PaymentGatewayPort {
   }
 
   private async getAcceptanceToken(): Promise<string> {
-    const publicKey = this.configService.get<string>('PAYMENT_PROVIDER_PUBLIC_KEY');
+    const publicKey = this.configService.get<string>(
+      'PAYMENT_PROVIDER_PUBLIC_KEY',
+    );
 
     const data = await this.request<{
       presigned_acceptance: { acceptance_token: string };
@@ -104,7 +91,10 @@ export class PaymentGatewayAdapter implements PaymentGatewayPort {
       .pipe(
         map((response) => response.data.data),
         catchError((error: AxiosError) => {
-          throw new PaymentGatewayError(extractGatewayErrorMessage(error), error);
+          throw new PaymentGatewayError(
+            extractGatewayErrorMessage(error),
+            error,
+          );
         }),
       );
 

@@ -23,7 +23,7 @@ export function ProductPage() {
   const checkout = useAppSelector((state) => state.checkout);
   const transaction = useAppSelector((state) => state.transaction);
   const {
-    cardData,
+    cardToken,
     isSubmitting,
     submitError,
     submitCardStep,
@@ -40,12 +40,12 @@ export function ProductPage() {
     }
   }, [product]);
 
-  // Resilience: a page refresh restores `currentStep` from localStorage, but the full
-  // card number never survives a refresh (by design), and a transaction's final status
-  // might be missing if storage was cleared or corrupted. Bounce back to a step that has
-  // everything it needs instead of showing a dead-end screen. This check only makes sense
-  // once, right after mount (i.e. right after a fresh load/refresh) — it must not re-run
-  // as cardData/currentStep change during normal in-session progress through the steps.
+  // Resilience: a page refresh restores `currentStep` from localStorage, but the card
+  // token never survives a refresh (by design), and a transaction's final status might be
+  // missing if storage was cleared or corrupted. Bounce back to a step that has everything
+  // it needs instead of showing a dead-end screen. This check only makes sense once, right
+  // after mount (i.e. right after a fresh load/refresh) — it must not re-run as
+  // cardToken/currentStep change during normal in-session progress through the steps.
   const hasCheckedStepIntegrity = useRef(false);
   useEffect(() => {
     if (hasCheckedStepIntegrity.current) {
@@ -56,7 +56,7 @@ export function ProductPage() {
     if (currentStep === 3) {
       if (!checkout.customerId) {
         restartCheckout();
-      } else if (!cardData) {
+      } else if (!cardToken) {
         goBackToCardStep();
       }
     } else if (currentStep === 4 && !transaction.status) {
@@ -65,7 +65,7 @@ export function ProductPage() {
   }, [
     currentStep,
     checkout.customerId,
-    cardData,
+    cardToken,
     transaction.status,
     restartCheckout,
     goBackToCardStep,

@@ -9,6 +9,7 @@ import uiReducer from '../store/slices/uiSlice';
 import { fetchProductById } from '../services/productsService';
 import { upsertCustomer } from '../services/customersService';
 import { processPayment } from '../services/paymentsService';
+import { tokenizeCard } from '../services/cardTokenizationService';
 import ProductPage from './ProductPage';
 
 // Only the service layer is mocked here — hooks, slices and components are all real,
@@ -16,10 +17,12 @@ import ProductPage from './ProductPage';
 jest.mock('../services/productsService');
 jest.mock('../services/customersService');
 jest.mock('../services/paymentsService');
+jest.mock('../services/cardTokenizationService');
 
 const mockedFetchProductById = fetchProductById as jest.Mock;
 const mockedUpsertCustomer = upsertCustomer as jest.Mock;
 const mockedProcessPayment = processPayment as jest.Mock;
+const mockedTokenizeCard = tokenizeCard as jest.Mock;
 
 function renderCheckout(preloadedState?: Record<string, unknown>) {
   const store = configureStore({
@@ -57,6 +60,8 @@ describe('Checkout flow (integration)', () => {
     mockedFetchProductById.mockReset();
     mockedUpsertCustomer.mockReset();
     mockedProcessPayment.mockReset();
+    mockedTokenizeCard.mockReset();
+    mockedTokenizeCard.mockResolvedValue({ token: 'tok_123', lastFour: '4242', brand: 'VISA' });
   });
 
   it('completes 1 → 2 → 3 → 4 → 5 → 1 and shows "Sin stock" after buying the last unit', async () => {

@@ -30,7 +30,9 @@ export class PaymentsController {
       customerId: dto.customerId,
       productId: dto.productId,
       quantity: dto.quantity,
-      card: dto.card,
+      cardToken: dto.cardToken,
+      cardLastFour: dto.cardLastFour,
+      cardBrand: dto.cardBrand,
     });
 
     if (result.isSuccess) {
@@ -44,7 +46,9 @@ export class PaymentsController {
       case 'PRODUCT_NOT_FOUND':
         throw new NotFoundException('Product not found');
       case 'INSUFFICIENT_STOCK':
-        throw new BadRequestException('Insufficient stock for the requested quantity');
+        throw new BadRequestException(
+          'Insufficient stock for the requested quantity',
+        );
       case 'GATEWAY_ERROR':
         throw new BadGatewayException(error.message);
     }

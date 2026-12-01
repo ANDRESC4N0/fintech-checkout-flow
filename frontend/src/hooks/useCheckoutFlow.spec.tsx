@@ -7,13 +7,16 @@ import uiReducer from '../store/slices/uiSlice';
 import transactionReducer from '../store/slices/transactionSlice';
 import { upsertCustomer } from '../services/customersService';
 import { processPayment } from '../services/paymentsService';
+import { tokenizeCard } from '../services/cardTokenizationService';
 import { useCheckoutFlow } from './useCheckoutFlow';
 
 jest.mock('../services/customersService');
 jest.mock('../services/paymentsService');
+jest.mock('../services/cardTokenizationService');
 
 const mockedUpsertCustomer = upsertCustomer as jest.Mock;
 const mockedProcessPayment = processPayment as jest.Mock;
+const mockedTokenizeCard = tokenizeCard as jest.Mock;
 
 function renderWithStore() {
   const store = configureStore({
@@ -41,13 +44,17 @@ const card = {
   cardHolder: 'Juana Pérez',
 };
 
+const cardToken = { token: 'tok_123', lastFour: '4242', brand: 'VISA' };
+
 describe('useCheckoutFlow', () => {
   beforeEach(() => {
     mockedUpsertCustomer.mockReset();
     mockedProcessPayment.mockReset();
+    mockedTokenizeCard.mockReset();
+    mockedTokenizeCard.mockResolvedValue(cardToken);
   });
 
-  it('upserts the customer, stores only the card summary in redux, and advances to step 3', async () => {
+  it('tokenizes the card client-side, upserts the customer, stores only the card summary in redux, and advances to step 3', async () => {
     mockedUpsertCustomer.mockResolvedValue({ id: 'cust-1', ...shipping });
     const { result, store } = renderWithStore();
 
@@ -55,13 +62,14 @@ describe('useCheckoutFlow', () => {
       await result.current.submitCardStep({ card, shipping });
     });
 
+    expect(mockedTokenizeCard).toHaveBeenCalledWith(card);
     const state = store.getState();
     expect(state.checkout.customerId).toBe('cust-1');
     expect(state.checkout.cardLastFour).toBe('4242');
     expect(state.checkout.cardBrand).toBe('VISA');
     expect(state.ui.currentStep).toBe(3);
     expect(JSON.stringify(state)).not.toContain('4242424242424242');
-    expect(result.current.cardData).toEqual(card);
+    expect(result.current.cardToken).toEqual(cardToken);
   });
 
   it('exposes isSubmitting while the request is in flight', async () => {
@@ -95,7 +103,7 @@ describe('useCheckoutFlow', () => {
     });
 
     expect(result.current.submitError).toBe('network down');
-    expect(result.current.cardData).toBeNull();
+    expect(result.current.cardToken).toBeNull();
   });
 
   it('falls back to a generic message when the rejection is not an Error', async () => {
@@ -116,13 +124,13 @@ describe('useCheckoutFlow', () => {
     await act(async () => {
       await result.current.submitCardStep({ card, shipping });
     });
-    expect(result.current.cardData).not.toBeNull();
+    expect(result.current.cardToken).not.toBeNull();
 
     act(() => {
       result.current.closeCheckout();
     });
 
-    expect(result.current.cardData).toBeNull();
+    expect(result.current.cardToken).toBeNull();
     expect(store.getState().ui.currentStep).toBe(1);
   });
 
@@ -152,7 +160,9 @@ describe('useCheckoutFlow', () => {
         customerId: 'cust-1',
         productId: 'prod-1',
         quantity: 2,
-        card,
+        cardToken: cardToken.token,
+        cardLastFour: cardToken.lastFour,
+        cardBrand: cardToken.brand,
       });
       const state = store.getState();
       expect(state.transaction.transactionId).toBe('txn-1');
@@ -160,7 +170,7 @@ describe('useCheckoutFlow', () => {
       expect(state.transaction.deliveryId).toBe('deliv-1');
       expect(state.transaction.isProcessing).toBe(false);
       expect(state.ui.currentStep).toBe(4);
-      expect(result.current.cardData).toBeNull();
+      expect(result.current.cardToken).toBeNull();
     });
 
     it('treats a DECLINED result as a successful HTTP call, not an error', async () => {
@@ -260,7 +270,7 @@ describe('useCheckoutFlow', () => {
     expect(state.checkout.customerId).toBeNull();
     expect(state.transaction.transactionId).toBeNull();
     expect(state.ui.currentStep).toBe(1);
-    expect(result.current.cardData).toBeNull();
+    expect(result.current.cardToken).toBeNull();
   });
 
   async function withSubmittedCardHelper() {
