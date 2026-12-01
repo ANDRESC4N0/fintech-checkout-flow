@@ -1,12 +1,4 @@
-import reducer, {
-  initialUiState,
-  setStep,
-  setLoading,
-  setError,
-  openModal,
-  closeModal,
-  resetUi,
-} from './uiSlice';
+import reducer, { initialUiState, setStep, setLoading, setError, resetUi } from './uiSlice';
 
 describe('uiSlice', () => {
   it('returns the initial state', () => {
@@ -28,11 +20,6 @@ describe('uiSlice', () => {
   it('setError stores or clears the error message', () => {
     expect(reducer(initialUiState, setError('boom')).error).toBe('boom');
     expect(reducer({ ...initialUiState, error: 'boom' }, setError(null)).error).toBeNull();
-  });
-
-  it('openModal and closeModal toggle isModalOpen', () => {
-    expect(reducer(initialUiState, openModal()).isModalOpen).toBe(true);
-    expect(reducer({ ...initialUiState, isModalOpen: true }, closeModal()).isModalOpen).toBe(false);
   });
 
   it('resetUi restores the initial state', () => {

@@ -5,23 +5,36 @@ import { PRODUCT_REPOSITORY_PORT } from '../ports/product-repository.port';
 import { CUSTOMER_REPOSITORY_PORT } from '../ports/customer-repository.port';
 import { TRANSACTION_REPOSITORY_PORT } from '../ports/transaction-repository.port';
 import { DELIVERY_REPOSITORY_PORT } from '../ports/delivery-repository.port';
-import { PAYMENT_GATEWAY_PORT, PaymentGatewayError } from '../ports/payment-gateway.port';
+import {
+  PAYMENT_GATEWAY_PORT,
+  PaymentGatewayError,
+} from '../ports/payment-gateway.port';
 import { TransactionStatus } from '../entities/transaction.entity';
-import { BASE_FEE_CENTS, DELIVERY_FEE_CENTS } from '../constants/fees.constants';
+import {
+  BASE_FEE_CENTS,
+  DELIVERY_FEE_CENTS,
+} from '../constants/fees.constants';
 
 describe('ProcessPaymentUseCase', () => {
   let useCase: ProcessPaymentUseCase;
 
   const productRepository = { findAll: jest.fn(), findById: jest.fn() };
-  const customerRepository = { findByEmail: jest.fn(), findById: jest.fn(), save: jest.fn() };
-  const transactionRepository = { create: jest.fn(), findById: jest.fn(), update: jest.fn() };
+  const customerRepository = {
+    findByEmail: jest.fn(),
+    findById: jest.fn(),
+    save: jest.fn(),
+  };
+  const transactionRepository = {
+    create: jest.fn(),
+    findById: jest.fn(),
+    update: jest.fn(),
+  };
   const deliveryRepository = {
     createWithStockDecrement: jest.fn(),
     findById: jest.fn(),
     findByTransactionId: jest.fn(),
   };
   const paymentGateway = {
-    tokenizeCard: jest.fn(),
     createTransaction: jest.fn(),
     getTransaction: jest.fn(),
   };
@@ -36,12 +49,10 @@ describe('ProcessPaymentUseCase', () => {
     phone: '+573001112222',
   };
   const product = { id: 'prod-1', price: 25990000, stock: 10 };
-  const card = {
-    number: '4242424242424242',
-    cvc: '123',
-    expMonth: '12',
-    expYear: '29',
-    cardHolder: 'Carlos Ruiz',
+  const cardFields = {
+    cardToken: 'tok_123',
+    cardLastFour: '4242',
+    cardBrand: 'VISA',
   };
 
   const totalAmount = product.price * 2 + BASE_FEE_CENTS + DELIVERY_FEE_CENTS;
@@ -53,7 +64,10 @@ describe('ProcessPaymentUseCase', () => {
         ProcessPaymentUseCase,
         { provide: PRODUCT_REPOSITORY_PORT, useValue: productRepository },
         { provide: CUSTOMER_REPOSITORY_PORT, useValue: customerRepository },
-        { provide: TRANSACTION_REPOSITORY_PORT, useValue: transactionRepository },
+        {
+          provide: TRANSACTION_REPOSITORY_PORT,
+          useValue: transactionRepository,
+        },
         { provide: DELIVERY_REPOSITORY_PORT, useValue: deliveryRepository },
         { provide: PAYMENT_GATEWAY_PORT, useValue: paymentGateway },
         { provide: ConfigService, useValue: configService },
@@ -65,7 +79,10 @@ describe('ProcessPaymentUseCase', () => {
 
     customerRepository.findById.mockResolvedValue(customer);
     productRepository.findById.mockResolvedValue(product);
-    transactionRepository.create.mockResolvedValue({ id: 'txn-1', totalAmount });
+    transactionRepository.create.mockResolvedValue({
+      id: 'txn-1',
+      totalAmount,
+    });
     transactionRepository.update.mockImplementation((id, data) =>
       Promise.resolve({ id, totalAmount, ...data }),
     );
@@ -78,7 +95,7 @@ describe('ProcessPaymentUseCase', () => {
       customerId: 'missing',
       productId: 'prod-1',
       quantity: 2,
-      card,
+      ...cardFields,
     });
 
     expect(result.isFailure).toBe(true);
@@ -93,7 +110,7 @@ describe('ProcessPaymentUseCase', () => {
       customerId: 'cust-1',
       productId: 'missing',
       quantity: 2,
-      card,
+      ...cardFields,
     });
 
     expect(result.isFailure).toBe(true);
@@ -105,27 +122,28 @@ describe('ProcessPaymentUseCase', () => {
       customerId: 'cust-1',
       productId: 'prod-1',
       quantity: 999,
-      card,
+      ...cardFields,
     });
 
     expect(result.isFailure).toBe(true);
     expect(result.getError()).toEqual({ type: 'INSUFFICIENT_STOCK' });
-    expect(paymentGateway.tokenizeCard).not.toHaveBeenCalled();
+    expect(paymentGateway.createTransaction).not.toHaveBeenCalled();
   });
 
   it('approves immediately, updates the transaction and creates the delivery', async () => {
-    paymentGateway.tokenizeCard.mockResolvedValue({ token: 'tok_123' });
     paymentGateway.createTransaction.mockResolvedValue({
       providerTransactionId: 'ext-1',
       status: 'APPROVED',
     });
-    deliveryRepository.createWithStockDecrement.mockResolvedValue({ id: 'deliv-1' });
+    deliveryRepository.createWithStockDecrement.mockResolvedValue({
+      id: 'deliv-1',
+    });
 
     const result = await useCase.execute({
       customerId: 'cust-1',
       productId: 'prod-1',
       quantity: 2,
-      card,
+      ...cardFields,
     });
 
     expect(result.isSuccess).toBe(true);
@@ -150,20 +168,25 @@ describe('ProcessPaymentUseCase', () => {
   });
 
   it('polls getTransaction while the gateway status stays PENDING', async () => {
-    paymentGateway.tokenizeCard.mockResolvedValue({ token: 'tok_123' });
     paymentGateway.createTransaction.mockResolvedValue({
       providerTransactionId: 'ext-1',
       status: 'PENDING',
     });
     paymentGateway.getTransaction
-      .mockResolvedValueOnce({ providerTransactionId: 'ext-1', status: 'PENDING' })
-      .mockResolvedValueOnce({ providerTransactionId: 'ext-1', status: 'DECLINED' });
+      .mockResolvedValueOnce({
+        providerTransactionId: 'ext-1',
+        status: 'PENDING',
+      })
+      .mockResolvedValueOnce({
+        providerTransactionId: 'ext-1',
+        status: 'DECLINED',
+      });
 
     const result = await useCase.execute({
       customerId: 'cust-1',
       productId: 'prod-1',
       quantity: 2,
-      card,
+      ...cardFields,
     });
 
     expect(paymentGateway.getTransaction).toHaveBeenCalledTimes(2);
@@ -176,7 +199,6 @@ describe('ProcessPaymentUseCase', () => {
   });
 
   it('does not create a delivery when the transaction is DECLINED', async () => {
-    paymentGateway.tokenizeCard.mockResolvedValue({ token: 'tok_123' });
     paymentGateway.createTransaction.mockResolvedValue({
       providerTransactionId: 'ext-1',
       status: 'DECLINED',
@@ -186,7 +208,7 @@ describe('ProcessPaymentUseCase', () => {
       customerId: 'cust-1',
       productId: 'prod-1',
       quantity: 2,
-      card,
+      ...cardFields,
     });
 
     expect(result.getValue().status).toBe(TransactionStatus.DECLINED);
@@ -195,7 +217,6 @@ describe('ProcessPaymentUseCase', () => {
   });
 
   it('maps an unrecognized gateway status to ERROR', async () => {
-    paymentGateway.tokenizeCard.mockResolvedValue({ token: 'tok_123' });
     paymentGateway.createTransaction.mockResolvedValue({
       providerTransactionId: 'ext-1',
       status: 'SOME_UNKNOWN_STATUS',
@@ -205,14 +226,14 @@ describe('ProcessPaymentUseCase', () => {
       customerId: 'cust-1',
       productId: 'prod-1',
       quantity: 2,
-      card,
+      ...cardFields,
     });
 
     expect(result.getValue().status).toBe(TransactionStatus.ERROR);
   });
 
-  it('marks the transaction as ERROR and returns Failure GATEWAY_ERROR when tokenization fails', async () => {
-    paymentGateway.tokenizeCard.mockRejectedValue(
+  it('marks the transaction as ERROR and returns Failure GATEWAY_ERROR when the gateway rejects the card', async () => {
+    paymentGateway.createTransaction.mockRejectedValue(
       new PaymentGatewayError('card declined by issuer'),
     );
 
@@ -220,7 +241,7 @@ describe('ProcessPaymentUseCase', () => {
       customerId: 'cust-1',
       productId: 'prod-1',
       quantity: 2,
-      card,
+      ...cardFields,
     });
 
     expect(result.isFailure).toBe(true);
@@ -236,14 +257,15 @@ describe('ProcessPaymentUseCase', () => {
   });
 
   it('marks the transaction as ERROR when createTransaction throws a non-gateway error', async () => {
-    paymentGateway.tokenizeCard.mockResolvedValue({ token: 'tok_123' });
-    paymentGateway.createTransaction.mockRejectedValue(new Error('network down'));
+    paymentGateway.createTransaction.mockRejectedValue(
+      new Error('network down'),
+    );
 
     const result = await useCase.execute({
       customerId: 'cust-1',
       productId: 'prod-1',
       quantity: 2,
-      card,
+      ...cardFields,
     });
 
     expect(result.isFailure).toBe(true);
@@ -254,7 +276,6 @@ describe('ProcessPaymentUseCase', () => {
   });
 
   it('keeps the payment APPROVED but returns deliveryId null when stock runs out at delivery time', async () => {
-    paymentGateway.tokenizeCard.mockResolvedValue({ token: 'tok_123' });
     paymentGateway.createTransaction.mockResolvedValue({
       providerTransactionId: 'ext-1',
       status: 'APPROVED',
@@ -265,7 +286,7 @@ describe('ProcessPaymentUseCase', () => {
       customerId: 'cust-1',
       productId: 'prod-1',
       quantity: 2,
-      card,
+      ...cardFields,
     });
 
     expect(result.isSuccess).toBe(true);

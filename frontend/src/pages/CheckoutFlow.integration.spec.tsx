@@ -9,6 +9,7 @@ import uiReducer from '../store/slices/uiSlice';
 import { fetchProductById } from '../services/productsService';
 import { upsertCustomer } from '../services/customersService';
 import { processPayment } from '../services/paymentsService';
+import { tokenizeCard } from '../services/cardTokenizationService';
 import ProductPage from './ProductPage';
 
 // Only the service layer is mocked here — hooks, slices and components are all real,
@@ -16,12 +17,14 @@ import ProductPage from './ProductPage';
 jest.mock('../services/productsService');
 jest.mock('../services/customersService');
 jest.mock('../services/paymentsService');
+jest.mock('../services/cardTokenizationService');
 
 const mockedFetchProductById = fetchProductById as jest.Mock;
 const mockedUpsertCustomer = upsertCustomer as jest.Mock;
 const mockedProcessPayment = processPayment as jest.Mock;
+const mockedTokenizeCard = tokenizeCard as jest.Mock;
 
-function renderCheckout() {
+function renderCheckout(preloadedState?: Record<string, unknown>) {
   const store = configureStore({
     reducer: {
       product: productReducer,
@@ -29,6 +32,7 @@ function renderCheckout() {
       transaction: transactionReducer,
       ui: uiReducer,
     },
+    ...(preloadedState ? { preloadedState } : {}),
   });
   render(
     <Provider store={store}>
@@ -56,6 +60,8 @@ describe('Checkout flow (integration)', () => {
     mockedFetchProductById.mockReset();
     mockedUpsertCustomer.mockReset();
     mockedProcessPayment.mockReset();
+    mockedTokenizeCard.mockReset();
+    mockedTokenizeCard.mockResolvedValue({ token: 'tok_123', lastFour: '4242', brand: 'VISA' });
   });
 
   it('completes 1 → 2 → 3 → 4 → 5 → 1 and shows "Sin stock" after buying the last unit', async () => {
@@ -123,5 +129,97 @@ describe('Checkout flow (integration)', () => {
 
     // The modal is gone and checkout data was cleared.
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+const recoveredCustomer = {
+  fullName: 'Juana Pérez',
+  email: 'juana@example.com',
+  address: 'Calle 123 #45-67',
+  city: 'Bogotá',
+};
+
+// These simulate what store.ts rehydrates from localStorage after a real page refresh:
+// product/checkout/transaction state and the current step survive, but the full card
+// number never does (it never enters Redux in the first place).
+describe('Session recovery after a simulated refresh', () => {
+  beforeEach(() => {
+    mockedFetchProductById.mockReset();
+  });
+
+  it('restores the status step directly when refreshing on step 4 with a resolved transaction', async () => {
+    mockedFetchProductById.mockResolvedValue(productWithOneUnitLeft);
+    renderCheckout({
+      ui: { currentStep: 4, isLoading: false, error: null },
+      checkout: {
+        customerId: 'cust-1',
+        customer: recoveredCustomer,
+        quantity: 1,
+        amounts: null,
+        cardLastFour: '4242',
+        cardBrand: 'VISA',
+      },
+      transaction: {
+        transactionId: 'txn-1',
+        deliveryId: 'deliv-1',
+        status: 'APPROVED',
+        isProcessing: false,
+        error: null,
+      },
+    });
+
+    await screen.findByText('Pago aprobado');
+    expect(screen.getByText(/txn-1/)).toBeInTheDocument();
+  });
+
+  it('bounces back to the card step when refreshing on step 3 (the card never survives a refresh)', async () => {
+    mockedFetchProductById.mockResolvedValue(productWithOneUnitLeft);
+    renderCheckout({
+      ui: { currentStep: 3, isLoading: false, error: null },
+      checkout: {
+        customerId: 'cust-1',
+        customer: recoveredCustomer,
+        quantity: 1,
+        amounts: null,
+        cardLastFour: '4242',
+        cardBrand: 'VISA',
+      },
+      transaction: {
+        transactionId: null,
+        deliveryId: null,
+        status: null,
+        isProcessing: false,
+        error: null,
+      },
+    });
+
+    await screen.findByText('Datos de pago y envío');
+    expect(screen.queryByText('Resumen del pago')).not.toBeInTheDocument();
+  });
+
+  it('bounces back to the product page when refreshing on step 4 without a transaction status', async () => {
+    mockedFetchProductById.mockResolvedValue(productWithOneUnitLeft);
+    const store = renderCheckout({
+      ui: { currentStep: 4, isLoading: false, error: null },
+      checkout: {
+        customerId: null,
+        customer: null,
+        quantity: 1,
+        amounts: null,
+        cardLastFour: null,
+        cardBrand: null,
+      },
+      transaction: {
+        transactionId: null,
+        deliveryId: null,
+        status: null,
+        isProcessing: false,
+        error: null,
+      },
+    });
+
+    await screen.findByText('Audífonos Inalámbricos');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(store.getState().ui.currentStep).toBe(1);
   });
 });

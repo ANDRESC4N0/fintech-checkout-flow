@@ -27,50 +27,26 @@ describe('PaymentGatewayAdapter', () => {
     );
   });
 
-  function axiosErrorWith(data: unknown, message = 'Request failed'): AxiosError {
+  function axiosErrorWith(
+    data: unknown,
+    message = 'Request failed',
+  ): AxiosError {
     const error = new Error(message) as AxiosError;
     error.isAxiosError = true;
     error.response = { data } as AxiosError['response'];
     return error;
   }
 
-  describe('tokenizeCard', () => {
-    it('posts to /tokens/cards with the public key and maps the token', async () => {
-      httpService.request.mockReturnValue(of({ data: { data: { id: 'tok_123' } } }));
-
-      const result = await adapter.tokenizeCard({
-        number: '4242424242424242',
-        cvc: '123',
-        expMonth: '12',
-        expYear: '29',
-        cardHolder: 'Juana Pérez',
-      });
-
-      expect(result).toEqual({ token: 'tok_123' });
-      expect(httpService.request).toHaveBeenCalledWith(
-        expect.objectContaining({
-          method: 'post',
-          url: '/tokens/cards',
-          baseURL: 'https://gateway.example/v1',
-          headers: { Authorization: 'Bearer pub_test_123' },
-          data: {
-            number: '4242424242424242',
-            cvc: '123',
-            exp_month: '12',
-            exp_year: '29',
-            card_holder: 'Juana Pérez',
-          },
-        }),
-      );
-    });
-  });
-
   describe('createTransaction', () => {
     it('fetches the acceptance token then posts the transaction with the private key', async () => {
       httpService.request.mockImplementation((config: any) => {
         if (config.url.startsWith('/merchants/')) {
           return of({
-            data: { data: { presigned_acceptance: { acceptance_token: 'accept-jwt' } } },
+            data: {
+              data: {
+                presigned_acceptance: { acceptance_token: 'accept-jwt' },
+              },
+            },
           });
         }
         return of({ data: { data: { id: 'ext-txn-1', status: 'PENDING' } } });
@@ -86,9 +62,15 @@ describe('PaymentGatewayAdapter', () => {
         installments: 1,
       });
 
-      expect(result).toEqual({ providerTransactionId: 'ext-txn-1', status: 'PENDING' });
+      expect(result).toEqual({
+        providerTransactionId: 'ext-txn-1',
+        status: 'PENDING',
+      });
       expect(httpService.request).toHaveBeenCalledWith(
-        expect.objectContaining({ method: 'get', url: '/merchants/pub_test_123' }),
+        expect.objectContaining({
+          method: 'get',
+          url: '/merchants/pub_test_123',
+        }),
       );
       expect(httpService.request).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -112,7 +94,11 @@ describe('PaymentGatewayAdapter', () => {
       httpService.request.mockImplementation((config: any) => {
         if (config.url.startsWith('/merchants/')) {
           return of({
-            data: { data: { presigned_acceptance: { acceptance_token: 'accept-jwt' } } },
+            data: {
+              data: {
+                presigned_acceptance: { acceptance_token: 'accept-jwt' },
+              },
+            },
           });
         }
         return of({ data: { data: { id: 'ext-txn-1', status: 'PENDING' } } });
@@ -145,7 +131,10 @@ describe('PaymentGatewayAdapter', () => {
 
       const result = await adapter.getTransaction('ext-txn-1');
 
-      expect(result).toEqual({ providerTransactionId: 'ext-txn-1', status: 'APPROVED' });
+      expect(result).toEqual({
+        providerTransactionId: 'ext-txn-1',
+        status: 'APPROVED',
+      });
       expect(httpService.request).toHaveBeenCalledWith(
         expect.objectContaining({
           method: 'get',
@@ -159,11 +148,17 @@ describe('PaymentGatewayAdapter', () => {
   describe('error handling', () => {
     it('throws PaymentGatewayError with the reason when provided', async () => {
       httpService.request.mockReturnValue(
-        throwError(() => axiosErrorWith({ error: { reason: 'invalid_token' } })),
+        throwError(() =>
+          axiosErrorWith({ error: { reason: 'invalid_token' } }),
+        ),
       );
 
-      await expect(adapter.getTransaction('x')).rejects.toThrow(PaymentGatewayError);
-      await expect(adapter.getTransaction('x')).rejects.toThrow('invalid_token');
+      await expect(adapter.getTransaction('x')).rejects.toThrow(
+        PaymentGatewayError,
+      );
+      await expect(adapter.getTransaction('x')).rejects.toThrow(
+        'invalid_token',
+      );
     });
 
     it('flattens nested validation messages when no reason is present', async () => {
@@ -172,7 +167,9 @@ describe('PaymentGatewayAdapter', () => {
           axiosErrorWith({
             error: {
               type: 'INPUT_VALIDATION_ERROR',
-              messages: { payment_method: { messages: { token: ['Formato inválido'] } } },
+              messages: {
+                payment_method: { messages: { token: ['Formato inválido'] } },
+              },
             },
           }),
         ),
@@ -196,7 +193,9 @@ describe('PaymentGatewayAdapter', () => {
         throwError(() => axiosErrorWith(undefined, 'Network Error')),
       );
 
-      await expect(adapter.getTransaction('x')).rejects.toThrow('Network Error');
+      await expect(adapter.getTransaction('x')).rejects.toThrow(
+        'Network Error',
+      );
     });
   });
 });

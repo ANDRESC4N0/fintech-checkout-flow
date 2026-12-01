@@ -1,18 +1,12 @@
 import { httpClient } from './httpClient';
 
-export interface ProcessPaymentCard {
-  number: string;
-  cvc: string;
-  expMonth: string;
-  expYear: string;
-  cardHolder: string;
-}
-
 export interface ProcessPaymentPayload {
   customerId: string;
   productId: string;
   quantity: number;
-  card: ProcessPaymentCard;
+  cardToken: string;
+  cardLastFour: string;
+  cardBrand: string;
 }
 
 export interface ProcessPaymentResult {

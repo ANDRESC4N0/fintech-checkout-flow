@@ -6,7 +6,7 @@ import {
   resetCheckout,
   type CustomerInfo,
 } from '../store/slices/checkoutSlice';
-import { setStep, closeModal } from '../store/slices/uiSlice';
+import { setStep } from '../store/slices/uiSlice';
 import {
   paymentStarted,
   paymentSucceeded,
@@ -15,7 +15,7 @@ import {
 } from '../store/slices/transactionSlice';
 import { upsertCustomer } from '../services/customersService';
 import { processPayment } from '../services/paymentsService';
-import { detectCardBrand } from '../utils/cardBrand';
+import { tokenizeCard, type CardToken } from '../services/cardTokenizationService';
 
 export interface CardFormData {
   number: string;
@@ -30,11 +30,13 @@ export interface CheckoutStepSubmission {
   shipping: CustomerInfo;
 }
 
-// `cardData` is held only in this hook's in-memory state — it is never dispatched to
-// Redux, so it can never end up persisted in localStorage.
+// The card number/CVC only ever exist transiently inside submitCardStep, long enough to
+// tokenize them against the gateway. From then on only the resulting token is kept in this
+// hook's in-memory state — it is never dispatched to Redux, so it can never end up persisted
+// in localStorage, and it never reaches our own backend.
 export function useCheckoutFlow() {
   const dispatch = useAppDispatch();
-  const [cardData, setCardData] = useState<CardFormData | null>(null);
+  const [cardToken, setCardToken] = useState<CardToken | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -43,15 +45,14 @@ export function useCheckoutFlow() {
       setIsSubmitting(true);
       setSubmitError(null);
       try {
-        const customer = await upsertCustomer(shipping);
+        const [customer, token] = await Promise.all([upsertCustomer(shipping), tokenizeCard(card)]);
+        // Set the in-memory token before any dispatch: React state updates and Redux
+        // dispatches are not guaranteed to land in the same render pass once resumed
+        // after an awaited promise, so the step must never advance ahead of the data
+        // it depends on.
+        setCardToken(token);
         dispatch(setCustomer({ customerId: customer.id, customer: shipping }));
-        dispatch(
-          setCardSummary({
-            lastFour: card.number.slice(-4),
-            brand: detectCardBrand(card.number),
-          }),
-        );
-        setCardData(card);
+        dispatch(setCardSummary({ lastFour: token.lastFour, brand: token.brand }));
         dispatch(setStep(3));
       } catch (err) {
         const message = err instanceof Error ? err.message : 'No se pudo guardar el cliente';
@@ -65,7 +66,7 @@ export function useCheckoutFlow() {
 
   const confirmPayment = useCallback(
     async (customerId: string, productId: string, quantity: number) => {
-      if (!cardData) {
+      if (!cardToken) {
         return;
       }
       dispatch(paymentStarted());
@@ -74,7 +75,9 @@ export function useCheckoutFlow() {
           customerId,
           productId,
           quantity,
-          card: cardData,
+          cardToken: cardToken.token,
+          cardLastFour: cardToken.lastFour,
+          cardBrand: cardToken.brand,
         });
         dispatch(
           paymentSucceeded({
@@ -83,15 +86,16 @@ export function useCheckoutFlow() {
             deliveryId: result.deliveryId,
           }),
         );
-        // The card has been used — drop it from memory immediately.
-        setCardData(null);
         dispatch(setStep(4));
+        // Only drop the token from memory once the step has already moved past the
+        // point that depends on it, for the same reason as in submitCardStep above.
+        setCardToken(null);
       } catch (err) {
         const message = err instanceof Error ? err.message : 'No se pudo procesar el pago';
         dispatch(paymentFailed(message));
       }
     },
-    [dispatch, cardData],
+    [dispatch, cardToken],
   );
 
   const goBackToCardStep = useCallback(() => {
@@ -104,20 +108,19 @@ export function useCheckoutFlow() {
   }, [dispatch]);
 
   const closeCheckout = useCallback(() => {
-    setCardData(null);
-    dispatch(closeModal());
+    setCardToken(null);
+    dispatch(setStep(1));
   }, [dispatch]);
 
   const restartCheckout = useCallback(() => {
-    setCardData(null);
+    setCardToken(null);
     dispatch(resetCheckout());
     dispatch(resetTransaction());
-    dispatch(closeModal());
     dispatch(setStep(1));
   }, [dispatch]);
 
   return {
-    cardData,
+    cardToken,
     isSubmitting,
     submitError,
     submitCardStep,

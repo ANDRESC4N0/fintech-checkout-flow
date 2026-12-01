@@ -6,11 +6,29 @@ import checkoutReducer from '../store/slices/checkoutSlice';
 import uiReducer from '../store/slices/uiSlice';
 import transactionReducer from '../store/slices/transactionSlice';
 import { useProduct } from '../hooks/useProduct';
+import { useCheckoutFlow } from '../hooks/useCheckoutFlow';
 import ProductPage from './ProductPage';
 
 jest.mock('../hooks/useProduct');
+jest.mock('../hooks/useCheckoutFlow');
 
 const mockedUseProduct = useProduct as jest.Mock;
+const mockedUseCheckoutFlow = useCheckoutFlow as jest.Mock;
+
+function buildCheckoutFlow(overrides: Record<string, unknown> = {}) {
+  return {
+    cardToken: null,
+    isSubmitting: false,
+    submitError: null,
+    submitCardStep: jest.fn(),
+    confirmPayment: jest.fn(),
+    goBackToCardStep: jest.fn(),
+    retryPayment: jest.fn(),
+    closeCheckout: jest.fn(),
+    restartCheckout: jest.fn(),
+    ...overrides,
+  };
+}
 
 function renderPage(preloadedState?: {
   ui?: Partial<ReturnType<typeof uiReducer>>;
@@ -49,9 +67,17 @@ const product = {
   imageUrl: 'https://example.com/img.jpg',
 };
 
+const cardToken = {
+  token: 'tok_123',
+  lastFour: '4242',
+  brand: 'VISA',
+};
+
 describe('ProductPage', () => {
   beforeEach(() => {
     mockedUseProduct.mockReset();
+    mockedUseCheckoutFlow.mockReset();
+    mockedUseCheckoutFlow.mockReturnValue(buildCheckoutFlow());
   });
 
   it('shows a loading state', () => {
@@ -143,17 +169,18 @@ describe('ProductPage', () => {
     expect(input).toHaveValue(3);
   });
 
-  it('renders the credit card modal when isModalOpen and currentStep is 2', () => {
+  it('renders the credit card modal when currentStep is 2', () => {
     mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
-    renderPage({ ui: { isModalOpen: true, currentStep: 2 } });
+    renderPage({ ui: { currentStep: 2 } });
 
     expect(screen.getByRole('dialog', { name: /datos de pago y envío/i })).toBeInTheDocument();
   });
 
-  it('renders the summary step when isModalOpen, currentStep is 3 and a customer exists', () => {
+  it('renders the summary step when currentStep is 3, a customer exists and the card is in memory', () => {
     mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
+    mockedUseCheckoutFlow.mockReturnValue(buildCheckoutFlow({ cardToken }));
     renderPage({
-      ui: { isModalOpen: true, currentStep: 3 },
+      ui: { currentStep: 3 },
       checkout: { customerId: 'cust-1', quantity: 2, cardLastFour: '4242', cardBrand: 'VISA' },
     });
 
@@ -161,26 +188,43 @@ describe('ProductPage', () => {
     expect(screen.getByText('•••• 4242')).toBeInTheDocument();
   });
 
-  it('clicking "Confirmar Pago" in the summary step triggers confirmPayment with the right args', async () => {
+  it('clicking "Confirmar Pago" in the summary step calls confirmPayment with the right args', () => {
+    const confirmPayment = jest.fn();
     mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
+    mockedUseCheckoutFlow.mockReturnValue(buildCheckoutFlow({ cardToken, confirmPayment }));
     renderPage({
-      ui: { isModalOpen: true, currentStep: 3 },
+      ui: { currentStep: 3 },
       checkout: { customerId: 'cust-1', quantity: 2, cardLastFour: '4242', cardBrand: 'VISA' },
     });
 
-    // No in-memory card data is set up in this test, so confirmPayment resolves as a no-op;
-    // this only verifies the click wires through without throwing.
     fireEvent.click(screen.getByRole('button', { name: /confirmar pago/i }));
+
+    expect(confirmPayment).toHaveBeenCalledWith('cust-1', 'prod-1', 2);
   });
 
-  it('does not render the summary step without a customerId, even on step 3', () => {
+  it('bounces back (restartCheckout) on step 3 without a customerId, even if preloaded', () => {
+    const restartCheckout = jest.fn();
     mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
-    renderPage({ ui: { isModalOpen: true, currentStep: 3 } });
+    mockedUseCheckoutFlow.mockReturnValue(buildCheckoutFlow({ restartCheckout }));
+    renderPage({ ui: { currentStep: 3 } });
 
+    expect(restartCheckout).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('clicking "Pay with credit card" dispatches the quantity, step and modal state', () => {
+  it('bounces back (goBackToCardStep) on step 3 when the card is missing from memory', () => {
+    const goBackToCardStep = jest.fn();
+    mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
+    mockedUseCheckoutFlow.mockReturnValue(buildCheckoutFlow({ goBackToCardStep }));
+    renderPage({
+      ui: { currentStep: 3 },
+      checkout: { customerId: 'cust-1', quantity: 2 },
+    });
+
+    expect(goBackToCardStep).toHaveBeenCalledTimes(1);
+  });
+
+  it('clicking "Pay with credit card" dispatches the quantity and step', () => {
     mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
     const store = renderPage();
 
@@ -190,14 +234,15 @@ describe('ProductPage', () => {
     const state = store.getState();
     expect(state.checkout.quantity).toBe(2);
     expect(state.ui.currentStep).toBe(2);
-    expect(state.ui.isModalOpen).toBe(true);
   });
 
-  it('renders the transaction status step on step 4 and resets + reloads on "Volver al inicio"', () => {
+  it('renders the transaction status step on step 4 and wires "Volver al inicio" to restartCheckout + reload', () => {
     const reload = jest.fn();
+    const restartCheckout = jest.fn();
     mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null, reload });
-    const store = renderPage({
-      ui: { isModalOpen: true, currentStep: 4 },
+    mockedUseCheckoutFlow.mockReturnValue(buildCheckoutFlow({ restartCheckout }));
+    renderPage({
+      ui: { currentStep: 4 },
       checkout: {
         customerId: 'cust-1',
         customer: {
@@ -215,16 +260,17 @@ describe('ProductPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /volver al inicio/i }));
 
+    expect(restartCheckout).toHaveBeenCalledTimes(1);
     expect(reload).toHaveBeenCalledTimes(1);
-    const state = store.getState();
-    expect(state.checkout.customerId).toBeNull();
-    expect(state.ui.currentStep).toBe(1);
   });
 
-  it('does not render the transaction status step without a status or customer', () => {
+  it('bounces back (restartCheckout) on step 4 without a transaction status', () => {
+    const restartCheckout = jest.fn();
     mockedUseProduct.mockReturnValue({ product, status: 'succeeded', error: null });
-    renderPage({ ui: { isModalOpen: true, currentStep: 4 } });
+    mockedUseCheckoutFlow.mockReturnValue(buildCheckoutFlow({ restartCheckout }));
+    renderPage({ ui: { currentStep: 4 } });
 
+    expect(restartCheckout).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

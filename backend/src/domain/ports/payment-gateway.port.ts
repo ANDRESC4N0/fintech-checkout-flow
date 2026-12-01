@@ -10,18 +10,6 @@ export class PaymentGatewayError extends Error {
   }
 }
 
-export interface TokenizeCardInput {
-  number: string;
-  cvc: string;
-  expMonth: string;
-  expYear: string;
-  cardHolder: string;
-}
-
-export interface TokenizeCardResult {
-  token: string;
-}
-
 export interface CreateGatewayTransactionInput {
   amountInCents: number;
   currency: string;
@@ -37,10 +25,14 @@ export interface GatewayTransactionResult {
   status: string;
 }
 
+// Card tokenization happens client-side, directly against the payment gateway using the
+// public key (see frontend's cardTokenizationService). The backend only ever receives an
+// already-issued token — it must never accept or handle a raw card number/CVC.
 export interface PaymentGatewayPort {
-  tokenizeCard(card: TokenizeCardInput): Promise<TokenizeCardResult>;
   createTransaction(
     payload: CreateGatewayTransactionInput,
   ): Promise<GatewayTransactionResult>;
-  getTransaction(providerTransactionId: string): Promise<GatewayTransactionResult>;
+  getTransaction(
+    providerTransactionId: string,
+  ): Promise<GatewayTransactionResult>;
 }

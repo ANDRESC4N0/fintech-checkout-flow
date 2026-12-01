@@ -21,20 +21,23 @@ import {
   PAYMENT_GATEWAY_PORT,
   PaymentGatewayError,
   PaymentGatewayPort,
-  TokenizeCardInput,
 } from '../ports/payment-gateway.port';
 import { TransactionStatus } from '../entities/transaction.entity';
 import { DeliveryStatus } from '../entities/delivery.entity';
-import { BASE_FEE_CENTS, DELIVERY_FEE_CENTS } from '../constants/fees.constants';
+import {
+  BASE_FEE_CENTS,
+  DELIVERY_FEE_CENTS,
+} from '../constants/fees.constants';
 import { calculateIntegrityHash } from '../../common/utils/integrity-hash.util';
-import { detectCardBrand } from '../../common/utils/detect-card-brand.util';
 import { Failure, Result, Success } from '../result';
 
 export interface ProcessPaymentInput {
   customerId: string;
   productId: string;
   quantity: number;
-  card: TokenizeCardInput;
+  cardToken: string;
+  cardLastFour: string;
+  cardBrand: string;
 }
 
 export interface ProcessPaymentOutput {
@@ -86,7 +89,8 @@ export class ProcessPaymentUseCase {
     }
 
     const unitPrice = product.price;
-    const totalAmount = unitPrice * input.quantity + BASE_FEE_CENTS + DELIVERY_FEE_CENTS;
+    const totalAmount =
+      unitPrice * input.quantity + BASE_FEE_CENTS + DELIVERY_FEE_CENTS;
     const currency = 'COP';
     const paymentReference = `TXN-${randomUUID()}`;
     const integritySecret =
@@ -116,15 +120,13 @@ export class ProcessPaymentUseCase {
     let providerTransactionId: string | null = null;
 
     try {
-      const tokenized = await this.paymentGateway.tokenizeCard(input.card);
-
       const gatewayTransaction = await this.paymentGateway.createTransaction({
         amountInCents: totalAmount,
         currency,
         customerEmail: customer.email,
         reference: paymentReference,
         signature,
-        cardToken: tokenized.token,
+        cardToken: input.cardToken,
         installments: 1,
       });
 
@@ -135,7 +137,9 @@ export class ProcessPaymentUseCase {
       );
     } catch (error) {
       const message =
-        error instanceof PaymentGatewayError ? error.message : 'Payment gateway error';
+        error instanceof PaymentGatewayError
+          ? error.message
+          : 'Payment gateway error';
       await this.transactionRepository.update(transaction.id, {
         status: TransactionStatus.ERROR,
         errorReason: message,
@@ -143,12 +147,15 @@ export class ProcessPaymentUseCase {
       return Failure({ type: 'GATEWAY_ERROR', message });
     }
 
-    const updatedTransaction = await this.transactionRepository.update(transaction.id, {
-      status: finalStatus,
-      paymentProviderTransactionId: providerTransactionId,
-      cardLastFour: input.card.number.slice(-4),
-      cardBrand: detectCardBrand(input.card.number),
-    });
+    const updatedTransaction = await this.transactionRepository.update(
+      transaction.id,
+      {
+        status: finalStatus,
+        paymentProviderTransactionId: providerTransactionId,
+        cardLastFour: input.cardLastFour,
+        cardBrand: input.cardBrand,
+      },
+    );
 
     let deliveryId: string | null = null;
     if (finalStatus === TransactionStatus.APPROVED && updatedTransaction) {
@@ -186,7 +193,9 @@ export class ProcessPaymentUseCase {
 
     while (status === 'PENDING' && attempts < POLL_MAX_ATTEMPTS) {
       await this.wait(POLL_DELAY_MS);
-      const polled = await this.paymentGateway.getTransaction(providerTransactionId);
+      const polled = await this.paymentGateway.getTransaction(
+        providerTransactionId,
+      );
       status = polled.status;
       attempts += 1;
     }

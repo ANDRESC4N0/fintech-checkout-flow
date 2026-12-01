@@ -53,7 +53,7 @@ describe('persistence', () => {
     expect(raw).not.toContain('cvc');
   });
 
-  it('does not persist ephemeral ui flags like isLoading/error/isModalOpen', () => {
+  it('does not persist ephemeral ui flags like isLoading/error', () => {
     const state = buildState({
       ui: { currentStep: 2 },
     });
